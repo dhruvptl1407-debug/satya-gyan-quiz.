@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satya Gyan Quiz — Spiritual 3D Quiz & Top 20 Leaderboard</title>
+  <meta name="description" content="Satya Gyan Quiz — Sant Rampal Ji Maharaj ke Gyan par aadharit 3D spiritual quiz. 10 bhashaon mein khelein, medals jeetein aur Top 20 leaderboard mein aayein." />
+  <meta name="keywords" content="Satya Gyan Quiz, Sant Rampal Ji Maharaj, Spiritual Quiz, Kabir Saheb, Hindi Quiz, Gujarati Quiz, Top 20 Leaderboard" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Satya Gyan Quiz — Spiritual 3D Quiz" />
+  <meta property="og:description" content="10 bhashaon mein spiritual quiz khelein, medals jeetein aur Top 20 leaderboard mein apni jagah banayein." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0c2e2b 0%, #051615 62%, #020b0a 100%);
+      color: #f8f5e9;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .glass {
+      background: rgba(8, 36, 33, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 208, 120, 0.24);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.48), inset 0 0 24px rgba(45, 212, 191, 0.05);
+    }
+    .view-panel {
+      animation: viewFadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes viewFadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .option-card {
+      background: rgba(10, 44, 40, 0.76);
+      border: 1px solid rgba(245, 208, 120, 0.22);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #f5d078;
+      box-shadow: 0 0 22px rgba(245, 208, 120, 0.22);
+    }
+    .option-correct {
+      background: rgba(16, 185, 129, 0.26) !important;
+      border-color: #34d399 !important;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.35) !important;
+    }
+    .option-wrong {
+      background: rgba(244, 63, 94, 0.24) !important;
+      border-color: #fb7185 !important;
+      box-shadow: 0 0 24px rgba(251, 113, 133, 0.35) !important;
+    }
+    .gold-text {
+      background: linear-gradient(90deg, #fce8a6, #f5d078, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sacred-btn {
+      background: linear-gradient(90deg, #059669, #10b981, #d4a442);
+      color: #021210;
+      font-weight: 800;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .sacred-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(245, 208, 120, 0.48);
+    }
+    .top-back-btn {
+      position: fixed;
+      top: 76px;
+      left: 16px;
+      z-index: 45;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(8, 36, 33, 0.88);
+      border: 1px solid rgba(245, 208, 120, 0.45);
+      color: #fce8a6;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(12px);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .top-back-btn:hover {
+      background: rgba(16, 185, 129, 0.25);
+      transform: translateX(-2px);
+    }
+    .timer-urgent { animation: timerPulse 0.8s infinite alternate; }
+    @keyframes timerPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+    /* Bottom-Sheet Question Picker */
+    #q-sheet-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #q-sheet-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #q-sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #q-sheet-overlay.open #q-sheet-panel {
+      transform: translateY(0);
+    }
+    /* Secret Sparkle Trigger */
+    #secret-sparkle-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 40;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(245, 208, 120, 0.14);
+      border: 1px solid rgba(245, 208, 120, 0.35);
+      color: #f5d078;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      opacity: 0.55;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #secret-sparkle-btn:hover { opacity: 1; transform: scale(1.1); }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 120;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(8, 36, 33, 0.94);
+      border: 1px solid #f5d078;
+      color: #fce8a6;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Top-Left Back Button -->
+  <button id="side-back-btn" onclick="goBack()" class="top-back-btn hidden" title="Back">
+    ← Back
+  </button>
+
+  <!-- Discreet Bottom-Right Sparkle Trigger for Host Console -->
+  <button id="secret-sparkle-btn" onclick="openPinModal()" title="Sparkle">✦</button>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Navbar -->
+    <header class="glass sticky top-0 z-30 border-b border-amber-300/20">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div id="brand-logo" class="flex items-center gap-2.5 cursor-pointer select-none" title="Satya Gyan Quiz">
+          <div id="lotus-logo-icon" class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-100 via-orange-100 to-amber-100 flex items-center justify-center shadow-lg shadow-emerald-500/20 border border-amber-300/60 overflow-hidden shrink-0">
+            <svg viewBox="0 0 64 64" class="w-9 h-9" xmlns="http://www.w3.org/2000/svg" aria-label="Lotus Logo">
+              <circle cx="32" cy="34" r="18" fill="rgba(255, 224, 178, 0.55)" />
+              <path d="M32 10 C38 22, 42 30, 32 42 C22 30, 26 22, 32 10Z" fill="#f48fb1" />
+              <path d="M18 18 C28 24, 34 32, 30 44 C20 38, 16 28, 18 18Z" fill="#f8bbd0" />
+              <path d="M46 18 C36 24, 30 32, 34 44 C44 38, 48 28, 46 18Z" fill="#f8bbd0" />
+              <path d="M10 28 C20 30, 28 36, 28 45 C18 44, 12 37, 10 28Z" fill="#f06292" opacity="0.88" />
+              <path d="M54 28 C44 30, 36 36, 36 45 C46 44, 52 37, 54 28Z" fill="#f06292" opacity="0.88" />
+              <path d="M31.5 21 C29.5 28, 28 34, 24 44 L29 46 C31 38, 31.5 31, 31.5 21Z" fill="#e6b08a" stroke="#b87d56" stroke-width="0.9" />
+              <path d="M32.5 21 C34.5 28, 36 34, 40 44 L35 46 C33 38, 32.5 31, 32.5 21Z" fill="#dda077" stroke="#b87d56" stroke-width="0.9" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xl font-extrabold tracking-tight gold-text">Satya Gyan Quiz</span>
+            <div id="nav-subtitle" class="text-[10px] text-emerald-200/80 tracking-wider uppercase">Sant Rampal Ji Maharaj Gyan</div>
+          </div>
+        </div>
+        <button onclick="openLeaderboard()" id="nav-leaderboard-btn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-400/15 hover:bg-emerald-400/25 border border-amber-300/35 text-amber-100 transition">
+          🏆 Top 20
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8">
+      <!-- 1. QUIZ SETUP VIEW -->
+      <section id="view-setup" class="view-panel max-w-2xl mx-auto">
+        <div class="text-center mb-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-amber-300/30 text-amber-200 text-xs font-semibold mb-3">
+            ✦ Spiritual 3D Gyan Arena
+          </div>
+          <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold mb-2 gold-text">Satya Gyan Quiz</h1>
+          <p id="hero-desc" class="text-emerald-100/80 text-sm sm:text-base"></p>
+        </div>
+
+        <div class="glass rounded-3xl p-6 sm:p-8 space-y-5">
+          <div>
+            <label id="lbl-name" class="block text-xs uppercase tracking-wider text-amber-200/85 mb-1.5 font-semibold"></label>
+            <input id="player-name" type="text" onkeydown="if(event.key==='Enter') startQuiz()" class="w-full px-4 py-3 rounded-2xl bg-black/35 border border-amber-300/25 focus:border-amber-300 outline-none text-sm sm:text-base text-amber-50" />
+          </div>
+
+          <div>
+            <label id="lbl-lang" class="block text-xs uppercase tracking-wider text-amber-200/85 mb-1.5 font-semibold"></label>
+            <select id="quiz-lang" onchange="onLanguageChange()" class="w-full px-4 py-3 rounded-2xl bg-[#06221f] border border-amber-300/25 focus:border-amber-300 outline-none text-sm sm:text-base text-amber-50">
+              <option value="hi" selected>हिन्दी (Hindi)</option>
+              <option value="en">English</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option>
+              <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+              <option value="mr">मराठी (Marathi)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="all">All / Mixed Languages</option>
+            </select>
+          </div>
+
+          <!-- Single Clean Question Picker Trigger -->
+          <button type="button" onclick="openQuestionSheet()" class="w-full px-4 py-3.5 rounded-2xl bg-black/35 hover:bg-black/45 border border-amber-300/30 flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 flex items-center justify-center font-bold text-sm shrink-0">✦</span>
+              <span id="lbl-qcount" class="font-bold text-amber-100 text-xs sm:text-sm leading-snug">How many questions do you want to play?</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="q-count-badge" class="px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-extrabold text-xs">10</span>
+              <span class="text-amber-300 font-bold text-lg leading-none">&gt;</span>
+            </div>
+          </button>
+
+          <button id="start-quiz-btn" onclick="startQuiz()" class="sacred-btn w-full py-3.5 rounded-2xl text-base tracking-wide"></button>
+        </div>
+      </section>
+
+      <!-- 2. ACTIVE QUIZ VIEW -->
+      <section id="view-play" class="hidden view-panel max-w-3xl mx-auto pt-12">
+        <div class="glass rounded-3xl p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-amber-300/15">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="q-progress" class="px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-100 text-xs font-bold">Q 1 / 10</span>
+              <span id="q-streak" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 text-xs font-bold">🔥 0</span>
+              <span id="q-score" class="px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs font-bold">⭐ 0 pts</span>
+            </div>
+            <span id="q-timer" class="px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-extrabold">⏱ 20s</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button id="btn-5050" onclick="useFiftyFifty()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400/15 border border-amber-300/35 text-amber-200 hover:bg-amber-400/25">50:50</button>
+            <button id="btn-skip" onclick="skipQuestion()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 border border-white/20 text-slate-200 hover:bg-white/20">Skip</button>
+            <button id="btn-quit" onclick="finishQuiz()" class="ml-auto px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 border border-rose-400/35 text-rose-200 hover:bg-rose-500/25">Finish</button>
+          </div>
+
+          <h2 id="q-text" class="text-xl sm:text-2xl font-bold text-amber-50 mb-5 leading-snug"></h2>
+          <div id="q-options" class="grid sm:grid-cols-2 gap-3 mb-5"></div>
+          <div id="q-feedback" class="hidden rounded-2xl p-4 mb-5 border text-sm"></div>
+          <button id="btn-next" onclick="nextQuestion()" class="hidden sacred-btn w-full py-3 rounded-2xl text-sm sm:text-base">Next →</button>
+        </div>
+      </section>
+
+      <!-- 3. RESULT & MEDAL VIEW -->
+      <section id="view-result" class="hidden view-panel max-w-2xl mx-auto pt-12 text-center">
+        <div class="glass rounded-3xl p-7 sm:p-9">
+          <div id="medal-icon" class="text-6xl mb-3">🥇</div>
+          <div id="medal-title" class="text-2xl sm:text-3xl font-extrabold gold-text mb-1">Gold Medal</div>
+          <p id="result-player" class="text-emerald-100/80 text-sm mb-6"></p>
+
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="rounded-2xl bg-black/35 border border-amber-300/20 p-3.5">
+              <div class="text-xs text-emerald-200/70">Score</div>
+              <div id="res-score" class="text-2xl font-extrabold text-amber-300">0</div>
+            </div>
+            <div class="rounded-2xl bg-black/35 border border-amber-300/20 p-3.5">
+              <div class="text-xs text-emerald-200/70">Correct</div>
+              <div id="res-correct" class="text-2xl font-extrabold text-emerald-300">0/0</div>
+            </div>
+            <div class="rounded-2xl bg-black/35 border border-amber-300/20 p-3.5">
+              <div class="text-xs text-emerald-200/70">Best Streak</div>
+              <div id="res-streak" class="text-2xl font-extrabold text-teal-300">0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="showView('setup')" class="sacred-btn px-6 py-3 rounded-2xl text-sm">Play Again</button>
+            <button onclick="openLeaderboard()" class="px-6 py-3 rounded-2xl text-sm font-bold bg-emerald-400/15 border border-amber-300/40 text-amber-100">View Top 20</button>
+            <a id="wa-share-link" target="_blank" rel="noopener" class="px-6 py-3 rounded-2xl text-sm font-bold bg-emerald-500/25 border border-emerald-400/45 text-emerald-100">Share WhatsApp</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TOP 20 LEADERBOARD VIEW -->
+      <section id="view-leaderboard" class="hidden view-panel max-w-4xl mx-auto pt-12">
+        <div class="text-center mb-7">
+          <h2 class="text-3xl sm:text-4xl font-extrabold gold-text">🏆 Top 20 Satya Gyan Players</h2>
+          <p class="text-emerald-100/75 text-sm mt-1">Podium & rankings of top seekers</p>
+        </div>
+        <div id="podium-grid" class="grid sm:grid-cols-3 gap-4 mb-6"></div>
+        <div id="leaderboard-list" class="glass rounded-3xl p-4 sm:p-6 space-y-2.5"></div>
+      </section>
+
+      <!-- 5. HIDDEN HOST / ADMIN CONSOLE -->
+      <section id="view-host" class="hidden view-panel pt-12">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">System Active</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold gold-text">Satya Gyan Quiz — Host Console</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-100">Export CSV</button>
+            <button onclick="logoutHost()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200">Lock Console</button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button onclick="switchHostTab('analytics')" id="tab-analytics" class="host-tab px-4 py-2 rounded-xl text-xs font-bold bg-amber-300 text-slate-950">Analytics</button>
+          <button onclick="switchHostTab('players')" id="tab-players" class="host-tab px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-amber-100">Live Players</button>
+          <button onclick="switchHostTab('questions')" id="tab-questions" class="host-tab px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-amber-100">Questions</button>
+          <button onclick="switchHostTab('settings')" id="tab-settings" class="host-tab px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-amber-100">Settings</button>
+        </div>
+
+        <!-- Tab: Analytics -->
+        <div id="host-tab-analytics" class="space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setAnalyticsRange('daily')" id="range-daily" class="range-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950">Daily</button>
+            <button onclick="setAnalyticsRange('weekly')" id="range-weekly" class="range-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-emerald-100">Weekly</button>
+            <button onclick="setAnalyticsRange('monthly')" id="range-monthly" class="range-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-emerald-100">Monthly</button>
+            <button onclick="setAnalyticsRange('yearly')" id="range-yearly" class="range-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-emerald-100">Yearly</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="analytics-kpis"></div>
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-4">Activity & Points Overview</h3>
+            <div id="analytics-bars" class="h-44 flex items-end justify-between gap-2"></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-5">
+              <h3 class="text-sm font-bold text-amber-200 mb-3">Language Distribution</h3>
+              <div id="analytics-langs" class="space-y-2.5"></div>
+            </div>
+            <div class="glass rounded-3xl p-5">
+              <h3 class="text-sm font-bold text-amber-200 mb-3">Smart Insights</h3>
+              <div id="analytics-insights" class="space-y-2 text-sm text-emerald-100/85"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Live Players -->
+        <div id="host-tab-players" class="hidden glass rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <input id="player-search" type="text" oninput="renderHostPlayers()" placeholder="Search player..." class="px-3.5 py-2 rounded-xl bg-black/35 border border-amber-300/25 outline-none text-xs text-amber-50 w-full sm:w-64" />
+            <select id="player-status-filter" onchange="renderHostPlayers()" class="px-3 py-2 rounded-xl bg-[#06221f] border border-amber-300/25 text-xs text-amber-50">
+              <option value="all">All Status</option>
+              <option value="Playing">Playing</option>
+              <option value="Completed">Completed</option>
+              <option value="Blocked">Blocked</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-amber-300/20 text-amber-200/75 text-xs uppercase">
+                  <th class="py-2 pr-3">Player</th>
+                  <th class="py-2 pr-3">Lang</th>
+                  <th class="py-2 pr-3">Progress</th>
+                  <th class="py-2 pr-3">Points</th>
+                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="host-players-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab: Questions -->
+        <div id="host-tab-questions" class="hidden space-y-5">
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-3">Add Custom Question</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input id="new-q-hi" type="text" placeholder="Question (Hindi)" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-q-en" type="text" placeholder="Question (English)" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-opt-0" type="text" placeholder="Option A (Correct)" class="px-3 py-2 rounded-xl bg-black/35 border border-emerald-400/35 text-xs text-amber-50" />
+              <input id="new-opt-1" type="text" placeholder="Option B" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-opt-2" type="text" placeholder="Option C" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-opt-3" type="text" placeholder="Option D" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+            </div>
+            <button onclick="addCustomQuestion()" class="sacred-btn mt-3 px-5 py-2 rounded-xl text-xs">Add Question</button>
+          </div>
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-3">Question Bank</h3>
+            <div id="host-questions-list" class="space-y-2.5 text-xs sm:text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Settings -->
+        <div id="host-tab-settings" class="hidden space-y-5">
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-3">Update Host PIN</h3>
+            <div class="flex gap-3 max-w-sm">
+              <input id="new-pin-input" type="password" placeholder="New PIN" class="flex-1 px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 outline-none text-sm text-amber-50" />
+              <button onclick="updatePin()" class="sacred-btn px-4 py-2 rounded-xl text-sm">Save</button>
+            </div>
+          </div>
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-3">Blocked Users</h3>
+            <div id="blocked-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-2">Danger Zone</h3>
+            <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200">Reset Demo Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom-Sheet Question Count Picker -->
+  <div id="q-sheet-overlay" onclick="if(event.target===this) closeQuestionSheet()" class="fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center">
+    <div id="q-sheet-panel" class="w-full sm:max-w-md bg-[#06221f] border border-amber-300/35 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-amber-100">Select Number of Questions</h3>
+        <button onclick="closeQuestionSheet()" class="w-8 h-8 rounded-full bg-white/10 text-amber-100 text-sm">✕</button>
+      </div>
+      <div id="q-presets" class="flex flex-wrap gap-2 mb-4"></div>
+      <div class="flex gap-2">
+        <input id="custom-q-count" type="number" min="1" max="5000" value="10" oninput="onCustomCountInput(this.value)" placeholder="Custom (1–5000)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-amber-300/30 outline-none text-sm text-amber-50 font-bold" />
+        <button onclick="closeQuestionSheet()" class="sacred-btn px-5 py-2.5 rounded-xl text-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass rounded-2xl p-6 w-full max-w-sm border border-amber-300/40">
+      <h3 class="text-xl font-bold gold-text mb-1">Host Console</h3>
+      <p class="text-xs text-emerald-100/70 mb-4">Enter secret PIN to unlock.</p>
+      <input id="pin-input" type="password" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin()" class="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-amber-300/30 outline-none text-center tracking-widest text-lg text-amber-50 mb-4" />
+      <div class="flex gap-3">
+        <button onclick="verifyPin()" class="sacred-btn flex-1 py-2.5 rounded-xl text-sm">Unlock</button>
+        <button onclick="closePinModal()" class="px-4 py-2.5 rounded-xl text-sm bg-white/10 text-amber-100">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ---------- Three.js Spiritual Emerald & Gold Lotus ----------
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const lotusGroup = new THREE.Group();
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.025, 16, 100), new THREE.MeshBasicMaterial({ color: 0xf5d078, transparent: true, opacity: 0.35 }));
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.02, 16, 80), new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.28 }));
+    ring2.rotation.x = Math.PI / 3;
+    lotusGroup.add(ring1, ring2);
+
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      const petal = new THREE.Mesh(
+        new THREE.ConeGeometry(0.42, 1.5, 4),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xf5d078 : 0x10b981, wireframe: true, transparent: true, opacity: 0.24 })
+      );
+      petal.position.set(Math.cos(angle) * 1.1, Math.sin(angle) * 1.1, 0);
+      petal.rotation.z = angle - Math.PI / 2;
+      lotusGroup.add(petal);
+    }
+    scene.add(lotusGroup);
+
+    const dustGeo = new THREE.BufferGeometry();
+    const dustCount = 240;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount * 3; i++) dustPos[i] = (Math.random() - 0.5) * 24;
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xa7f3d0, size: 0.07, transparent: true, opacity: 0.55 }));
+    scene.add(dust);
+    camera.position.z = 7;
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      lotusGroup.rotation.z += 0.0022;
+      lotusGroup.rotation.y += 0.0012;
+      dust.rotation.y -= 0.0007;
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    // ---------- Multilingual UI & Question Bank ----------
+    const UI_LABELS = {
+      hi: { heroDesc: 'संत रामपाल जी महाराज के ज्ञान पर आधारित क्विज़ — अपनी भाषा चुनें, मेडल जीतें और Top 20 में आएँ।', lblName: 'भक्त / खिलाड़ी का नाम', namePh: 'अपना नाम लिखें', lblLang: 'भाषा चुनें', qCountLbl: 'आप कितने सवाल खेलना चाहते हैं?', startBtn: 'सत्य ज्ञान क्विज़ शुरू करें' },
+      en: { heroDesc: 'Interactive spiritual quiz based on Sant Rampal Ji Maharaj teachings — pick your language, win medals & enter Top 20.', lblName: 'Player Name', namePh: 'Enter your name', lblLang: 'Select Language', qCountLbl: 'How many questions do you want to play?', startBtn: 'Start Satya Gyan Quiz' },
+      hinglish: { heroDesc: 'Sant Rampal Ji Maharaj ke Gyan par aadharit quiz — language select karein, medals jeetein aur Top 20 mein aayein.', lblName: 'Player Name', namePh: 'Apna naam likhein', lblLang: 'Language Chunein', qCountLbl: 'Kitne questions khelna chahte hain?', startBtn: 'Start Satya Gyan Quiz' },
+      gu: { heroDesc: 'સંત રામપાલજી મહારાજના જ્ઞાન પર આધારિત ક્વિઝ — ભાષા પસંદ કરો, મેડલ જીતો અને ટોપ 20 માં આવો.', lblName: 'ખેલાડીનું નામ', namePh: 'તમારું નામ લખો', lblLang: 'ભાષા પસંદ કરો', qCountLbl: 'તમે કેટલા પ્રશ્નો રમવા માંગો છો?', startBtn: 'સત્ય જ્ઞાન ક્વિઝ શરૂ કરો' },
+      pa: { heroDesc: 'ਸੰਤ ਰਾਮਪਾਲ ਜੀ ਮਹਾਰਾਜ ਦੇ ਗਿਆਨ ’ਤੇ ਅਧਾਰਿਤ ਕਵਿਜ਼ — ਭਾਸ਼ਾ ਚੁਣੋ, ਮੈਡਲ ਜਿੱਤੋ ਅਤੇ ਟਾਪ 20 ਵਿੱਚ ਆਓ।', lblName: 'ਖਿਡਾਰੀ ਦਾ ਨਾਮ', namePh: 'ਆਪਣਾ ਨਾਮ ਲਿਖੋ', lblLang: 'ਭਾਸ਼ਾ ਚੁਣੋ', qCountLbl: 'ਤੁਸੀਂ ਕਿੰਨੇ ਸਵਾਲ ਖੇਡਣਾ ਚਾਹੁੰਦੇ ਹੋ?', startBtn: 'ਸੱਤਿਆ ਗਿਆਨ ਕਵਿਜ਼ ਸ਼ੁਰੂ ਕਰੋ' },
+      mr: { heroDesc: 'संत रामपालजी महाराजांच्या ज्ञानावर आधारित प्रश्नमंजुषा — भाषा निवडा, पदके जिंका आणि टॉप 20 मध्ये या.', lblName: 'खेळाडूचे नाव', namePh: 'तुमचे नाव लिहा', lblLang: 'भाषा निवडा', qCountLbl: 'तुम्हाला किती प्रश्न खेळायचे आहेत?', startBtn: 'सत्य ज्ञान क्विझ सुरू करा' },
+      bn: { heroDesc: 'সন্ত রামপালজি মহারাজের জ্ঞানের উপর ভিত্তি করে কুইজ — ভাষা বেছে নিন, পদক জিতুন এবং সেরা ২০-এ আসুন।', lblName: 'খেলোয়াড়ের নাম', namePh: 'আপনার নাম লিখুন', lblLang: 'ভাষা নির্বাচন করুন', qCountLbl: 'আপনি কয়টি প্রশ্ন খেলতে চান?', startBtn: 'সত্য জ্ঞান কুইজ শুরু করুন' },
+      ta: { heroDesc: 'சந்த் ராம்பால் ஜி மகாராஜ் ஞான அடிப்படையிலான வினாடி வினா — மொழியைத் தேர்ந்தெடுத்து பதக்கங்களை வெல்லுங்கள்.', lblName: 'வீரர் பெயர்', namePh: 'உங்கள் பெயரை உள்ளிடவும்', lblLang: 'மொழியைத் தேர்ந்தெடுக்கவும்', qCountLbl: 'நீங்கள் எத்தனை கேள்விகள் விளையாட விரும்புகிறீர்கள்?', startBtn: 'சத்ய ஞான வினாடி வினாவைத் தொடங்கு' },
+      te: { heroDesc: 'సంత్ రాంపాల్ జీ మహారాజ్ జ్ఞానంపై క్విజ్ — భాషను ఎంచుకోండి, పతకాలు గెలవండి మరియు టాప్ 20లోకి రండి.', lblName: 'ఆటగాడి పేరు', namePh: 'మీ పేరును నమోదు చేయండి', lblLang: 'భాషను ఎంచుకోండి', qCountLbl: 'మీరు ఎన్ని ప్రశ్నలు ఆడాలనుకుంటున్నారు?', startBtn: 'సత్య జ్ఞాన క్విజ్ ప్రారంభించండి' },
+      all: { heroDesc: 'Multilingual Gyan Quiz — apni bhasha chunein, medals jeetein aur Top 20 mein aayein.', lblName: 'Player Name', namePh: 'Enter your name', lblLang: 'Language Mode', qCountLbl: 'How many questions do you want to play?', startBtn: 'Start Satya Gyan Quiz' }
+    };
+
+    const CORE_QUESTIONS = [
+      {
+        q: { hi: 'संत गरीबदास जी महाराज की वाणी के अनुसार पूर्ण परमात्मा कौन हैं?', en: 'According to Sant Garibdas Ji Maharaj, who is the Supreme God?', gu: 'સંત ગરીબદાસજી મહારાજની વાણી મુજબ પૂર્ણ પરમાત્મા કોણ છે?', pa: 'ਸੰਤ ਗਰੀਬਦਾਸ ਜੀ ਮਹਾਰਾਜ ਦੀ ਬਾਣੀ ਅਨੁਸਾਰ ਪੂਰਨ ਪ੍ਰਮਾਤਮਾ ਕੌਣ ਹਨ?', mr: 'संत गरीबदासजी महाराजांच्या वाणीनुसार पूर्ण परमात्मा कोण आहेत?', bn: 'সন্ত গরীবদাসজি মহারাজের বাণী অনুযায়ী পূর্ণ পরমাত্মা কে?', ta: 'சந்த் கரீப்தாஸ் ஜி மகாராஜ் வாணியின்படி முழுமையான கடவுள் யார்?', te: 'సంత్ గరీబ్‌దాస్ జీ మహారాజ్ వాణి ప్రకారం పూర్ణ పరమాత్మ ఎవరు?' },
+        options: { hi: ['कबीर साहेब (सतपुरुष)', 'ब्रह्मा जी', 'विष्णु जी', 'शिव जी'], en: ['Kabir Sahib (Satpurush)', 'Lord Brahma', 'Lord Vishnu', 'Lord Shiva'], gu: ['કબીર સાહેબ (સતપુરુષ)', 'બ્રહ્માજી', 'વિષ્ણુજી', 'શિવજી'], pa: ['ਕਬੀਰ ਸਾਹਿਬ (ਸਤਪੁਰਖ)', 'ਬ੍ਰਹਮਾ ਜੀ', 'ਵਿਸ਼ਨੂੰ ਜੀ', 'ਸ਼ਿਵ ਜੀ'], mr: ['कबीर साहेब (सतपुरुष)', 'ब्रह्मदेव', 'विष्णू देव', 'शिवशंकर'], bn: ['কবীর সাহেব (সতপুরুষ)', 'ব্রহ্মা', 'বিষ্ণু', 'শিব'], ta: ['கபீர் சாஹிப் (சத்புருஷ்)', 'பிரம்மா', 'விஷ்ணு', 'சிவன்'], te: ['కబీర్ సాహెబ్ (సత్పురుష్)', 'బ్రహ్మ', 'విష్ణు', 'శివుడు'] },
+        answer: 0,
+        explain: { hi: 'संत गरीबदास जी की अमृतवाणी में कबीर साहेब को पूर्ण परमात्मा बताया गया है।', en: 'Sant Garibdas Ji Maharaj declares Kabir Sahib as the Supreme God.' }
+      },
+      {
+        q: { hi: 'सतलोक को और किस नाम से जाना जाता है?', en: 'By what other name is Satlok known?', gu: 'સતલોકને બીજા કયા નામે ઓળખવામાં આવે છે?', pa: 'ਸਤਲੋਕ ਨੂੰ ਹੋਰ ਕਿਸ ਨਾਮ ਨਾਲ ਜਾਣਿਆ ਜਾਂਦਾ ਹੈ?', mr: 'सतलोकला आणखी कोणत्या नावाने ओळखले जाते?', bn: 'সতলোক আর কী নামে পরিচিত?', ta: 'சத்லோக் வேறு எந்தப் பெயரால் அறியப்படுகிறது?', te: 'సత్‌లోక్‌ను మరొక ఏ పేరుతో పిలుస్తారు?' },
+        options: { hi: ['अमर लोक / सचखंड', 'स्वर्ग लोक', 'बैकुंठ लोक', 'कैलाश लोक'], en: ['Amar Lok / Sachkhand', 'Swarg Lok', 'Vaikunth Lok', 'Kailash Lok'], gu: ['અમર લોક / સચખંડ', 'સ્વર્ગ લોક', 'વૈકુંઠ લોક', 'કૈલાશ લોક'], pa: ['ਅਮਰ ਲੋਕ / ਸੱਚਖੰਡ', 'ਸਵਰਗ ਲੋਕ', 'ਬੈਕੁੰਠ ਲੋਕ', 'ਕੈਲਾਸ਼ ਲੋਕ'], mr: ['अमर लोक / सचखंड', 'स्वर्ग लोक', 'वैकुंठ लोक', 'कैलास लोक'], bn: ['অমর লোক / সচখণ্ড', 'স্বর্গ লোক', 'বৈকুণ্ঠ লোক', 'কৈলাস লোক'], ta: ['அமர் லோக் / சச்கண்ட்', 'சுவர்க்கம்', 'வைகுண்டம்', 'கைலாசம்'], te: ['అమర్ లోక్ / సచ్‌ఖండ్', 'స్వర్గ లోకం', 'వైకుంఠం', 'కైలాసం'] },
+        answer: 0,
+        explain: { hi: 'सतलोक अविनाशी धाम है जहाँ जन्म-मृत्यु का चक्र नहीं है।', en: 'Satlok is the immortal abode free from birth and death.' }
+      },
+      {
+        q: { hi: 'संत रामपाल जी महाराज के अनुसार सच्ची भक्ति का आधार क्या है?', en: 'According to Sant Rampal Ji Maharaj, what is the basis of true devotion?', gu: 'સંત રામપાલજી મહારાજ મુજબ સાચી ભક્તિનો આધાર શું છે?', pa: 'ਸੰਤ ਰਾਮਪਾਲ ਜੀ ਮਹਾਰਾਜ ਅਨੁਸਾਰ ਸੱਚੀ ਭਗਤੀ ਦਾ ਆਧਾਰ ਕੀ ਹੈ?', mr: 'संत रामपालजी महाराजांनुसार खऱ्या भक्तीचा आधार काय आहे?', bn: 'সন্ত রামপালজি মহারাজের মতে প্রকৃত ভক্তির ভিত্তি কী?', ta: 'சந்த் ராம்பால் ஜி மகாராஜ் கருத்துப்படி உண்மையான பக்தியின் அடிப்படை என்ன?', te: 'సంత్ రాంపాల్ జీ మహారాజ్ ప్రకారం నిజమైన భక్తికి ఆధారం ఏమిటి?' },
+        options: { hi: ['शास्त्रानुकूल साधना व सत्यनाम', 'पाखंड व दिखावा', 'अंधविश्वास', 'केवल कर्मकांड'], en: ['Scriptural worship & Satnaam', 'Showmanship', 'Superstition', 'Mere rituals'], gu: ['શાસ્ત્રાનુકૂળ સાધના અને સત્યનામ', 'દેખાડો', 'અંધશ્રદ્ધા', 'માત્ર કર્મકાંડ'], pa: ['ਸ਼ਾਸਤਰਾਨੁਕੂਲ ਸਾਧਨਾ ਅਤੇ ਸੱਤਿਆਨਾਮ', 'ਦਿਖਾਵਾ', 'ਅੰਧਵਿਸ਼ਵਾਸ', 'ਕੇਵਲ ਕਰਮਕਾਂਡ'], mr: ['शास्त्रानुकूल साधना आणि सत्यनाम', 'दिखावा', 'अंधश्रद्धा', 'केवळ कर्मकांड'], bn: ['শাস্ত্রানুকূল সাধনা ও সত্যনাম', 'লোক দেখানো', 'কুসংস্কার', 'কেবল আচার'], ta: ['சாஸ்திர வழிபாடு & சத்நாம்', 'பகட்டு', 'மூடநம்பிக்கை', 'சடங்குகள் மட்டும்'], te: ['శాస్త్రానుకూల సాధన & సత్యనామ్', 'ఆర్భాటం', 'మూఢనమ్మకం', 'కేవలం ఆచారాలు'] },
+        answer: 0,
+        explain: { hi: 'सदग्रंथों के प्रमाण से की गई साधना ही मोक्ष दिलाती है।', en: 'Worship aligned with authentic scriptures leads to liberation.' }
+      },
+      {
+        q: { hi: '‘जीने की राह’ पुस्तक किस विषय पर आधारित है?', en: 'What is the book "Jeene Ki Raah" based on?', gu: '‘જીને કી રાહ’ પુસ્તક કયા વિષય પર આધારિત છે?', pa: '‘ਜੀਨੇ ਕੀ ਰਾਹ’ ਪੁਸਤਕ ਕਿਸ ਵਿਸ਼ੇ ’ਤੇ ਅਧਾਰਿਤ ਹੈ?', mr: '‘जीने की राह’ पुस्तक कोणत्या विषयावर आधारित आहे?', bn: '‘জীনে কি রাহ’ গ্রন্থটি কোন বিষয়ের উপর ভিত্তি করে?', ta: '‘ஜீனே கி ராஹ்’ புத்தகம் எந்த கருப்பொருளை அடிப்படையாகக் கொண்டது?', te: '‘జీనే కీ రాహ్’ పుస్తకం ఏ అంశంపై ఆధారపడింది?' },
+        options: { hi: ['सत्संग, मर्यादा व आध्यात्मिक ज्ञान', 'केवल राजनीति', 'खेलकूद', 'व्यापार'], en: ['Satsang, discipline & spiritual wisdom', 'Politics only', 'Sports', 'Trade'], gu: ['સત્સંગ, મર્યાદા અને આધ્યાત્મિક જ્ઞાન', 'માત્ર રાજકારણ', 'રમતગમત', 'વેપાર'], pa: ['ਸਤਿਸੰਗ, ਮਰਯਾਦਾ ਅਤੇ ਅਧਿਆਤਮਿਕ ਗਿਆਨ', 'ਸਿਰਫ਼ ਰਾਜਨੀਤੀ', 'ਖੇਡਾਂ', 'ਵਪਾਰ'], mr: ['सत्संग, मर्यादा आणि आध्यात्मिक ज्ञान', 'केवळ राजकारण', 'क्रीडा', 'व्यापार'], bn: ['সৎসঙ্গ, মর্যাদা ও আধ্যাত্মিক জ্ঞান', 'কেবল রাজনীতি', 'খেলাধুলা', 'ব্যবসা'], ta: ['சத்சங்கம், ஒழுக்கம் & ஆன்மீக ஞானம்', 'அரசியல் மட்டும்', 'விளையாட்டு', 'வணிகம்'], te: ['సత్సంగం, మర్యాద & ఆధ్యాత్మిక జ్ఞానం', 'రాజకీయాలు మాత్రమే', 'క్రీడలు', 'వ్యాపారం'] },
+        answer: 0,
+        explain: { hi: 'यह पुस्तक जीवन को मर्यादित व भक्तिमय बनाने का मार्ग दिखाती है।', en: 'It guides seekers toward disciplined, devotional living.' }
+      }
+    ];
+
+    // ---------- Persistent Store ----------
+    const STORE_KEY = 'satyagyan_quiz_v2';
+    const now = Date.now();
+    const DAY = 86400000;
+    const seedPlayers = [
+      { id: 's1', name: 'Aarav Sharma', lang: 'hi', score: 980, progress: '10/10', status: 'Completed', timestamp: now - 3600000 },
+      { id: 's2', name: 'Priya Patel', lang: 'gu', score: 920, progress: '10/10', status: 'Completed', timestamp: now - 2 * DAY },
+      { id: 's3', name: 'Harpreet Kaur', lang: 'pa', score: 870, progress: '10/10', status: 'Completed', timestamp: now - 5 * DAY },
+      { id: 's4', name: 'Rohan Verma', lang: 'en', score: 820, progress: '10/10', status: 'Completed', timestamp: now - 12 * DAY },
+      { id: 's5', name: 'Sneha Kulkarni', lang: 'mr', score: 780, progress: '10/10', status: 'Completed', timestamp: now - 40 * DAY },
+      { id: 's6', name: 'Vikram Singh', lang: 'hi', score: 740, progress: '10/10', status: 'Completed', timestamp: now - 2 * 3600000 },
+      { id: 's7', name: 'Ananya Das', lang: 'bn', score: 710, progress: '10/10', status: 'Completed', timestamp: now - 8 * DAY },
+      { id: 's8', name: 'Karthik Nair', lang: 'ta', score: 690, progress: '10/10', status: 'Completed', timestamp: now - 18 * DAY }
+    ];
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) {
+          const init = { pin: '1407', players: seedPlayers, blocked: [], customQuestions: [] };
+          localStorage.setItem(STORE_KEY, JSON.stringify(init));
+          return JSON.parse(JSON.stringify(init));
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed.customQuestions) parsed.customQuestions = [];
+        return parsed;
+      } catch {
+        return { pin: '1407', players: seedPlayers, blocked: [], customQuestions: [] };
+      }
+    }
+    let store = loadStore();
+    function saveStore() { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+    function getAllQuestions() { return [...CORE_QUESTIONS, ...store.customQuestions]; }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // ---------- Bottom-Sheet Question Picker ----------
+    const PRESETS = [5, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200, 500, 1000, 2000];
+    let selectedCount = 10;
+    function renderPresets() {
+      document.getElementById('q-presets').innerHTML = PRESETS.map(n => `
+        <button type="button" onclick="selectPreset(${n})"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${selectedCount === n ? 'bg-amber-300 text-slate-950 border-amber-400' : 'bg-white/10 text-amber-100 border-amber-300/25 hover:border-amber-300'}">${n}</button>
+      `).join('');
+      document.getElementById('q-count-badge').textContent = selectedCount;
+      document.getElementById('custom-q-count').value = selectedCount;
+    }
+    function openQuestionSheet() { document.getElementById('q-sheet-overlay').classList.add('open'); }
+    function closeQuestionSheet() { document.getElementById('q-sheet-overlay').classList.remove('open'); }
+    function selectPreset(n) { selectedCount = n; renderPresets(); closeQuestionSheet(); }
+    function onCustomCountInput(val) {
+      const num = Math.max(1, Math.min(5000, parseInt(val || '1', 10) || 1));
+      selectedCount = num;
+      document.getElementById('q-count-badge').textContent = num;
+    }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeQuestionSheet(); });
+
+    // ---------- Language Engine ----------
+    function getLangCode(selectedLang, qIndex) {
+      if (selectedLang === 'hinglish') return 'en';
+      if (selectedLang === 'all') {
+        const codes = ['hi', 'en', 'gu', 'pa', 'mr', 'bn', 'ta', 'te'];
+        return codes[qIndex % codes.length];
+      }
+      return selectedLang;
+    }
+    function applyUILanguage() {
+      const lang = document.getElementById('quiz-lang').value;
+      const lbl = UI_LABELS[lang] || UI_LABELS.en;
+      document.getElementById('hero-desc').textContent = lbl.heroDesc;
+      document.getElementById('lbl-name').textContent = lbl.lblName;
+      document.getElementById('player-name').placeholder = lbl.namePh;
+      document.getElementById('lbl-lang').textContent = lbl.lblLang;
+      document.getElementById('lbl-qcount').textContent = lbl.qCountLbl;
+      document.getElementById('start-quiz-btn').textContent = lbl.startBtn;
+    }
+    function onLanguageChange() {
+      applyUILanguage();
+      if (quizSession.active) {
+        quizSession.lang = document.getElementById('quiz-lang').value;
+        renderQuestion(true);
+      }
+      toast('Language updated');
+    }
+
+    // ---------- Navigation ----------
+    let viewHistory = ['setup'];
+    function showView(view, push = true) {
+      ['setup', 'play', 'result', 'leaderboard', 'host'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      if (push && viewHistory[viewHistory.length - 1] !== view) viewHistory.push(view);
+      document.getElementById('side-back-btn').classList.toggle('hidden', view === 'setup');
+      if (view === 'leaderboard') renderLeaderboard();
+      if (view === 'host' && hostUnlocked) switchHostTab(currentHostTab);
+    }
+    function goBack() {
+      clearInterval(quizSession.timer);
+      quizSession.active = false;
+      if (viewHistory.length > 1) {
+        viewHistory.pop();
+        showView(viewHistory[viewHistory.length - 1] || 'setup', false);
+      } else {
+        showView('setup', false);
+      }
+    }
+    function openLeaderboard() { showView('leaderboard'); }
+
+    // ---------- Quiz Gameplay with Fisher-Yates Option Shuffling ----------
+    let quizSession = {
+      active: false, playerId: '', playerName: '', lang: 'hi', total: 10,
+      index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0,
+      answered: false, timer: null, timeLeft: 20,
+      shuffleOrder: [0,1,2,3], currentCorrectIndex: 0
+    };
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function isBlocked(name) {
+      return store.blocked.some(b => b.toLowerCase() === name.trim().toLowerCase());
+    }
+    function startQuiz() {
+      const rawName = (document.getElementById('player-name').value || '').trim();
+      if (rawName === String(store.pin)) {
+        document.getElementById('player-name').value = '';
+        hostUnlocked = true;
+        showView('host');
+        toast('Host Console Unlocked');
+        return;
+      }
+      const name = rawName || 'Sevak';
+      if (isBlocked(name)) return toast('Access denied: blocked by Host.');
+      const lang = document.getElementById('quiz-lang').value;
+      const total = Math.max(1, Math.min(5000, parseInt(document.getElementById('custom-q-count').value || selectedCount, 10) || 10));
+      const playerId = 'p_' + Date.now();
+      quizSession = { active: true, playerId, playerName: name, lang, total, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, timer: null, timeLeft: 20, shuffleOrder: [0,1,2,3], currentCorrectIndex: 0 };
+      store.players.unshift({ id: playerId, name, lang, score: 0, progress: `0/${total}`, status: 'Playing', timestamp: Date.now() });
+      saveStore();
+      showView('play');
+      renderQuestion(false);
+    }
+    function syncPlayerRow() {
+      const row = store.players.find(p => p.id === quizSession.playerId);
+      if (!row) return;
+      row.lang = quizSession.lang;
+      row.score = quizSession.score;
+      row.progress = `${Math.min(quizSession.index + (quizSession.answered ? 1 : 0), quizSession.total)}/${quizSession.total}`;
+      row.status = quizSession.active ? 'Playing' : 'Completed';
+      saveStore();
+    }
+    function renderQuestion(keepOrder = false) {
+      clearInterval(quizSession.timer);
+      const bank = getAllQuestions();
+      const item = bank[quizSession.index % bank.length];
+      const code = getLangCode(quizSession.lang, quizSession.index);
+
+      if (!keepOrder) {
+        quizSession.answered = false;
+        quizSession.timeLeft = 20;
+        quizSession.shuffleOrder = shuffleArray([0, 1, 2, 3]);
+      }
+      quizSession.currentCorrectIndex = quizSession.shuffleOrder.indexOf(item.answer);
+
+      document.getElementById('q-progress').textContent = `Q ${quizSession.index + 1} / ${quizSession.total}`;
+      document.getElementById('q-streak').textContent = `🔥 ${quizSession.streak}`;
+      document.getElementById('q-score').textContent = `⭐ ${quizSession.score} pts`;
+      const timerEl = document.getElementById('q-timer');
+      timerEl.textContent = `⏱ ${quizSession.timeLeft}s`;
+      timerEl.classList.toggle('timer-urgent', quizSession.timeLeft <= 5);
+
+      let qText = item.q[code] || item.q.en || item.q.hi;
+      if (quizSession.lang === 'hinglish') qText = `${item.q.en || item.q.hi} (${item.q.hi || item.q.en})`;
+      document.getElementById('q-text').textContent = qText;
+
+      const rawOpts = item.options[code] || item.options.en || item.options.hi;
+      document.getElementById('q-options').innerHTML = quizSession.shuffleOrder.map((origIdx, displayIdx) => `
+        <button id="opt-${displayIdx}" onclick="submitAnswer(${displayIdx})" class="option-card rounded-2xl p-4 text-left font-semibold text-sm sm:text-base">
+          <span class="text-amber-300 mr-2">${String.fromCharCode(65 + displayIdx)}.</span> ${escapeHtml(rawOpts[origIdx] || '')}
+        </button>
+      `).join('');
+
+      document.getElementById('q-feedback').classList.add('hidden');
+      document.getElementById('btn-next').classList.add('hidden');
+      document.getElementById('btn-5050').disabled = false;
+
+      if (!quizSession.answered) {
+        quizSession.timer = setInterval(() => {
+          quizSession.timeLeft--;
+          timerEl.textContent = `⏱ ${quizSession.timeLeft}s`;
+          timerEl.classList.toggle('timer-urgent', quizSession.timeLeft <= 5);
+          if (quizSession.timeLeft <= 0) {
+            clearInterval(quizSession.timer);
+            submitAnswer(-1);
+          }
+        }, 1000);
+      }
+    }
+    function useFiftyFifty() {
+      if (quizSession.answered) return;
+      const wrong = [0,1,2,3].filter(i => i !== quizSession.currentCorrectIndex).slice(0, 2);
+      wrong.forEach(i => {
+        const el = document.getElementById(`opt-${i}`);
+        if (el) { el.disabled = true; el.classList.add('opacity-30'); }
+      });
+      document.getElementById('btn-5050').disabled = true;
+    }
+    function skipQuestion() {
+      if (quizSession.answered) return;
+      clearInterval(quizSession.timer);
+      quizSession.streak = 0;
+      nextQuestion();
+    }
+    function submitAnswer(chosenDisplayIdx) {
+      if (quizSession.answered) return;
+      clearInterval(quizSession.timer);
+      quizSession.answered = true;
+      const bank = getAllQuestions();
+      const item = bank[quizSession.index % bank.length];
+      const isCorrect = chosenDisplayIdx === quizSession.currentCorrectIndex;
+      const fb = document.getElementById('q-feedback');
+      fb.classList.remove('hidden');
+
+      document.querySelectorAll('.option-card').forEach(b => b.disabled = true);
+      document.getElementById(`opt-${quizSession.currentCorrectIndex}`)?.classList.add('option-correct');
+
+      const exp = (item.explain && (item.explain[quizSession.lang] || item.explain.hi || item.explain.en)) || '';
+      if (isCorrect) {
+        quizSession.correct++;
+        quizSession.streak++;
+        quizSession.bestStreak = Math.max(quizSession.bestStreak, quizSession.streak);
+        const pts = 100 + quizSession.timeLeft * 2 + quizSession.streak * 10;
+        quizSession.score += pts;
+        fb.className = 'rounded-2xl p-4 mb-5 border text-sm bg-emerald-500/15 border-emerald-400/40 text-emerald-100';
+        fb.textContent = `✓ Correct! +${pts} pts — ${exp}`;
+        confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+      } else {
+        if (chosenDisplayIdx >= 0) document.getElementById(`opt-${chosenDisplayIdx}`)?.classList.add('option-wrong');
+        quizSession.streak = 0;
+        fb.className = 'rounded-2xl p-4 mb-5 border text-sm bg-rose-500/15 border-rose-400/40 text-rose-100';
+        fb.textContent = `✕ ${chosenDisplayIdx < 0 ? 'Time up!' : 'Incorrect.'} ${exp}`;
+      }
+      document.getElementById('q-streak').textContent = `🔥 ${quizSession.streak}`;
+      document.getElementById('q-score').textContent = `⭐ ${quizSession.score} pts`;
+      document.getElementById('btn-next').classList.remove('hidden');
+      syncPlayerRow();
+    }
+    function nextQuestion() {
+      quizSession.index++;
+      if (quizSession.index >= quizSession.total) finishQuiz();
+      else renderQuestion(false);
+    }
+    function finishQuiz() {
+      clearInterval(quizSession.timer);
+      quizSession.active = false;
+      syncPlayerRow();
+      const ratio = quizSession.total ? quizSession.correct / quizSession.total : 0;
+      let medalIcon = '🥉', medalTitle = 'Bronze Medal';
+      if (ratio >= 0.75) { medalIcon = '🥇'; medalTitle = 'Gold Medal'; }
+      else if (ratio >= 0.45) { medalIcon = '🥈'; medalTitle = 'Silver Medal'; }
+      document.getElementById('medal-icon').textContent = medalIcon;
+      document.getElementById('medal-title').textContent = medalTitle;
+      document.getElementById('result-player').textContent = `${quizSession.playerName} • ${quizSession.lang.toUpperCase()}`;
+      document.getElementById('res-score').textContent = quizSession.score;
+      document.getElementById('res-correct').textContent = `${quizSession.correct}/${quizSession.total}`;
+      document.getElementById('res-streak').textContent = quizSession.bestStreak;
+      document.getElementById('wa-share-link').href = `https://wa.me/?text=${encodeURIComponent(`I earned ${medalTitle} (${quizSession.score} pts) on Satya Gyan Quiz!`)}`;
+      showView('result');
+    }
+
+    // ---------- Top 20 Leaderboard ----------
+    function renderLeaderboard() {
+      const sorted = [...store.players].sort((a, b) => b.score - a.score).slice(0, 20);
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('podium-grid').innerHTML = [0,1,2].map(i => {
+        const p = sorted[i];
+        if (!p) return '';
+        return `<div class="glass rounded-2xl p-5 text-center border border-amber-300/35">
+          <div class="text-4xl mb-1">${medals[i]}</div>
+          <div class="font-extrabold text-amber-100 truncate">${escapeHtml(p.name)}</div>
+          <div class="text-amber-300 font-bold text-lg">${p.score} pts</div>
+          <div class="text-xs text-emerald-200/70 uppercase">${p.lang}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('leaderboard-list').innerHTML = sorted.map((p, idx) => `
+        <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-black/30 border border-amber-300/15">
+          <div class="flex items-center gap-3">
+            <span class="w-7 text-center font-extrabold text-amber-300">#${idx + 1}</span>
+            <span class="font-semibold text-amber-50">${escapeHtml(p.name)}</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs sm:text-sm">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-200 uppercase">${p.lang}</span>
+            <span class="font-bold text-amber-300">${p.score} pts</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- Host Console (PIN: 1407) ----------
+    let hostUnlocked = false;
+    let currentHostTab = 'analytics';
+    let analyticsRange = 'weekly';
+
+    function openPinModal() {
+      document.getElementById('pin-modal').classList.remove('hidden');
+      document.getElementById('pin-modal').classList.add('flex');
+      document.getElementById('pin-input').value = '';
+    }
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('flex');
+    }
+    function verifyPin() {
+      if (document.getElementById('pin-input').value.trim() === String(store.pin)) {
+        hostUnlocked = true;
+        closePinModal();
+        showView('host');
+        toast('Host Console Unlocked');
+      } else toast('Invalid PIN');
+    }
+    function logoutHost() { hostUnlocked = false; showView('setup'); }
+
+    // 3-Tap Lotus Logo Trigger
+    let logoTaps = 0, logoTapTimer = null;
+    document.getElementById('lotus-logo-icon').addEventListener('click', () => {
+      logoTaps++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => logoTaps = 0, 2500);
+      if (logoTaps >= 3) { logoTaps = 0; openPinModal(); }
+    });
+
+    function switchHostTab(tab) {
+      currentHostTab = tab;
+      ['analytics', 'players', 'questions', 'settings'].forEach(t => {
+        document.getElementById(`host-tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'host-tab px-4 py-2 rounded-xl text-xs font-bold bg-amber-300 text-slate-950'
+          : 'host-tab px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-amber-100';
+      });
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'players') renderHostPlayers();
+      if (tab === 'questions') renderHostQuestions();
+      if (tab === 'settings') renderHostSettings();
+    }
+
+    function setAnalyticsRange(r) {
+      analyticsRange = r;
+      document.querySelectorAll('.range-btn').forEach(b => {
+        b.className = b.id === `range-${r}`
+          ? 'range-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950'
+          : 'range-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 text-emerald-100';
+      });
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      const cutoffs = { daily: DAY, weekly: 7*DAY, monthly: 30*DAY, yearly: 365*DAY };
+      const filtered = store.players.filter(p => (Date.now() - (p.timestamp || Date.now())) <= cutoffs[analyticsRange]);
+      const list = filtered.length ? filtered : store.players;
+      const avg = list.length ? Math.round(list.reduce((s, p) => s + p.score, 0) / list.length) : 0;
+      const comp = list.length ? Math.round((list.filter(p => p.status === 'Completed').length / list.length) * 100) : 0;
+      const langMap = {};
+      list.forEach(p => langMap[p.lang] = (langMap[p.lang] || 0) + 1);
+      const topLang = Object.entries(langMap).sort((a,b) => b[1]-a[1])[0]?.[0]?.toUpperCase() || 'HI';
+
+      document.getElementById('analytics-kpis').innerHTML = [
+        ['Sessions', list.length, 'text-emerald-300'],
+        ['Avg Score', avg, 'text-amber-300'],
+        ['Top Lang', topLang, 'text-teal-300'],
+        ['Completion', comp + '%', 'text-emerald-200']
+      ].map(([k, v, cls]) => `<div class="glass rounded-2xl p-4"><div class="text-[11px] text-emerald-200/70 uppercase">${k}</div><div class="text-2xl font-extrabold ${cls}">${v}</div></div>`).join('');
+
+      const bars = [40, 68, 52, 92, 74, 85];
+      document.getElementById('analytics-bars').innerHTML = bars.map((h, i) => `
+        <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+          <div class="w-full rounded-t-xl bg-gradient-to-t from-emerald-600 to-amber-300 transition-all" style="height:${h}%" title="${h * 10} pts"></div>
+          <span class="text-[10px] text-emerald-200/70">T${i+1}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('analytics-langs').innerHTML = Object.entries(langMap).map(([l, c]) => {
+        const pct = Math.round((c / list.length) * 100);
+        return `<div><div class="flex justify-between text-xs mb-1"><span class="uppercase font-bold">${l}</span><span>${pct}%</span></div><div class="h-2 rounded-full bg-black/40 overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-amber-300" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+
+      const topPlayer = [...list].sort((a,b) => b.score - a.score)[0];
+      document.getElementById('analytics-insights').innerHTML = `
+        <div>✦ <b>Top Scorer:</b> ${topPlayer ? escapeHtml(topPlayer.name) + ' (' + topPlayer.score + ' pts)' : 'N/A'}</div>
+        <div>✦ <b>Leading Language:</b> ${topLang}</div>
+        <div>✦ <b>Range:</b> Showing ${analyticsRange.toUpperCase()} activity</div>
+      `;
+    }
+
+    function renderHostPlayers() {
+      const q = (document.getElementById('player-search').value || '').toLowerCase();
+      const filter = document.getElementById('player-status-filter').value;
+      const rows = store.players.filter(p => {
+        const blocked = isBlocked(p.name);
+        const st = blocked ? 'Blocked' : p.status;
+        return (!q || p.name.toLowerCase().includes(q)) && (filter === 'all' || st === filter);
+      });
+      document.getElementById('host-players-tbody').innerHTML = rows.map(p => {
+        const blocked = isBlocked(p.name);
+        return `<tr class="border-b border-amber-300/10">
+          <td class="py-2.5 pr-3 font-semibold">${escapeHtml(p.name)}</td>
+          <td class="py-2.5 pr-3 uppercase text-amber-200">${p.lang}</td>
+          <td class="py-2.5 pr-3">${p.progress}</td>
+          <td class="py-2.5 pr-3 font-bold text-amber-300">${p.score}</td>
+          <td class="py-2.5 pr-3">${blocked ? '<span class="text-rose-400 font-bold">Blocked</span>' : p.status}</td>
+          <td class="py-2.5 text-right space-x-1">
+            <button onclick="toggleBlock('${escapeHtml(p.name).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${blocked ? 'bg-emerald-500/20 text-emerald-200' : 'bg-rose-500/20 text-rose-200'}">${blocked ? 'Unblock' : 'Block'}</button>
+            <button onclick="deletePlayer('${p.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/10 text-amber-100">✕</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+    function toggleBlock(name) {
+      const idx = store.blocked.findIndex(b => b.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) store.blocked.splice(idx, 1); else store.blocked.push(name);
+      saveStore(); renderHostPlayers(); renderHostSettings(); toast('Updated');
+    }
+    function deletePlayer(id) {
+      store.players = store.players.filter(p => p.id !== id);
+      saveStore(); renderHostPlayers(); toast('Player deleted');
+    }
+    function renderHostQuestions() {
+      const all = getAllQuestions();
+      document.getElementById('host-questions-list').innerHTML = all.map((item, i) => `
+        <div class="p-3 rounded-xl bg-black/30 border border-amber-300/15">
+          <div class="font-bold text-amber-100">${i+1}. ${escapeHtml(item.q.hi || item.q.en)}</div>
+          <div class="text-emerald-200/70 text-[11px]">${escapeHtml(item.q.en || '')}</div>
+        </div>
+      `).join('');
+    }
+    function addCustomQuestion() {
+      const hi = document.getElementById('new-q-hi').value.trim();
+      const en = document.getElementById('new-q-en').value.trim() || hi;
+      const o0 = document.getElementById('new-opt-0').value.trim();
+      const o1 = document.getElementById('new-opt-1').value.trim();
+      const o2 = document.getElementById('new-opt-2').value.trim();
+      const o3 = document.getElementById('new-opt-3').value.trim();
+      if (!hi || !o0 || !o1) return toast('Fill question and options');
+      store.customQuestions.push({ q: { hi, en }, options: { hi: [o0,o1,o2,o3], en: [o0,o1,o2,o3] }, answer: 0, explain: { hi: 'Custom question', en: 'Custom question' } });
+      saveStore(); renderHostQuestions(); toast('Question added!');
+    }
+    function renderHostSettings() {
+      document.getElementById('blocked-chips').innerHTML = store.blocked.length
+        ? store.blocked.map(n => `<button onclick="toggleBlock('${escapeHtml(n).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/35 text-xs text-rose-200">${escapeHtml(n)} ✕</button>`).join('')
+        : '<span class="text-xs text-emerald-200/60">No blocked users.</span>';
+    }
+    function updatePin() {
+      const val = document.getElementById('new-pin-input').value.trim();
+      if (!val) return toast('Enter a PIN');
+      store.pin = val; saveStore(); document.getElementById('new-pin-input').value = ''; toast('PIN updated');
+    }
+    function resetDemoData() {
+      localStorage.removeItem(STORE_KEY);
+      store = loadStore();
+      toast('Demo data reset');
+      switchHostTab('analytics');
+    }
+    function exportCSV() {
+      let csv = 'Name,Language,Progress,Score,Status\n';
+      store.players.forEach(p => { csv += `"${p.name}","${p.lang}","${p.progress}",${p.score},"${isBlocked(p.name) ? 'Blocked' : p.status}"\n`; });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'satya-gyan-quiz-results.csv';
+      a.click();
+    }
+
+    renderPresets();
+    applyUILanguage();
+  </script>
+</body>
+</html>
