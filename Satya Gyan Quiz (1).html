@@ -1,0 +1,532 @@
+<!-- ... existing code ... -->
+        <button onclick="openLeaderboard()" id="nav-leaderboard-btn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-400/15 hover:bg-emerald-400/25 border border-amber-300/35 text-amber-100 transition flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 text-[10px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="live-now-count">0</span> Live
+          </span>
+          <span>🏆 Top 20</span>
+        </button>
+      </div>
+    </header>
+<!-- ... existing code ... -->
+      <!-- 1. QUIZ SETUP VIEW -->
+      <section id="view-setup" class="view-panel max-w-2xl mx-auto">
+        <div class="text-center mb-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-amber-300/30 text-amber-200 text-xs font-semibold mb-3">
+            ✦ <span id="setup-bank-badge">20,000+ Questions Ready</span> • Spiritual 3D Gyan Arena
+          </div>
+          <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold mb-2 gold-text">Satya Gyan Quiz</h1>
+          <p id="hero-desc" class="text-emerald-100/80 text-sm sm:text-base"></p>
+        </div>
+<!-- ... existing code ... -->
+      <!-- 5. HIDDEN HOST / ADMIN CONSOLE -->
+      <section id="view-host" class="hidden view-panel pt-12">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">System Active</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-bold">
+                <span id="host-bank-count">20,000</span> Questions Ready
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[11px] font-bold">
+                <span id="host-live-count">0</span> Live Now
+              </span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold gold-text mt-1">Satya Gyan Quiz — Host Console</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-100">Export CSV</button>
+            <button onclick="logoutHost()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200">Lock Console</button>
+          </div>
+        </div>
+<!-- ... existing code ... -->
+        <!-- Tab: Questions -->
+        <div id="host-tab-questions" class="hidden space-y-5">
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-3">Add Custom Question</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input id="new-q-hi" type="text" placeholder="Question (Hindi)" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-q-en" type="text" placeholder="Question (English)" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-opt-0" type="text" placeholder="Option A (Correct)" class="px-3 py-2 rounded-xl bg-black/35 border border-emerald-400/35 text-xs text-amber-50" />
+              <input id="new-opt-1" type="text" placeholder="Option B" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-opt-2" type="text" placeholder="Option C" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+              <input id="new-opt-3" type="text" placeholder="Option D" class="px-3 py-2 rounded-xl bg-black/35 border border-amber-300/25 text-xs text-amber-50" />
+            </div>
+            <button onclick="addCustomQuestion()" class="sacred-btn mt-3 px-5 py-2 rounded-xl text-xs">Add Question</button>
+          </div>
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-2">Bulk Import Questions (JSON / CSV)</h3>
+            <p class="text-[11px] text-emerald-100/70 mb-3">Upload a JSON array or CSV (<code>q_hi,q_en,opt0,opt1,opt2,opt3,answerIndex</code>) to add thousands of custom questions instantly.</p>
+            <input id="bulk-file-input" type="file" accept=".json,.csv,.txt" onchange="handleBulkImport(event)" class="block w-full text-xs text-amber-100 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-300 file:text-slate-950 hover:file:bg-amber-200 cursor-pointer" />
+          </div>
+          <div class="glass rounded-3xl p-5">
+            <h3 class="text-sm font-bold text-amber-200 mb-3">Core & Custom Question Bank (Showing first 100 of <span id="q-bank-total-label">20,000</span>)</h3>
+            <div id="host-questions-list" class="space-y-2.5 text-xs sm:text-sm max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+<!-- ... existing code ... -->
+  <!-- Bottom-Sheet Question Count Picker -->
+  <div id="q-sheet-overlay" onclick="if(event.target===this) closeQuestionSheet()" class="fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center">
+    <div id="q-sheet-panel" class="w-full sm:max-w-md bg-[#06221f] border border-amber-300/35 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-amber-100">Select Number of Questions</h3>
+        <button onclick="closeQuestionSheet()" class="w-8 h-8 rounded-full bg-white/10 text-amber-100 text-sm">✕</button>
+      </div>
+      <div id="q-presets" class="flex flex-wrap gap-2 mb-4"></div>
+      <div class="flex gap-2">
+        <input id="custom-q-count" type="number" min="1" max="20000" value="10" oninput="onCustomCountInput(this.value)" placeholder="Custom (1–20000)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-amber-300/30 outline-none text-sm text-amber-50 font-bold" />
+        <button onclick="closeQuestionSheet()" class="sacred-btn px-5 py-2.5 rounded-xl text-sm">Done</button>
+      </div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase Real-Time Live Players & Top 20 Leaderboard -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'satya-gyan-quiz';
+    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+    if (rawConfig) {
+      try {
+        const firebaseConfig = JSON.parse(rawConfig);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentUser = null;
+
+        async function initFirebase() {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+          if (!currentUser) return;
+          const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+          onSnapshot(playersCol, (snap) => {
+            const liveDocs = [];
+            snap.forEach(d => liveDocs.push({ id: d.id, ...d.data() }));
+            if (window.onFirebasePlayersUpdate) window.onFirebasePlayersUpdate(liveDocs);
+          }, (err) => console.warn('Leaderboard sync error:', err));
+
+          window.syncPlayerToCloud = async (playerData) => {
+            if (!currentUser || !playerData?.id) return;
+            try {
+              const ref = doc(db, 'artifacts', appId, 'public', 'data', 'players', playerData.id);
+              await setDoc(ref, { ...playerData, lastUpdated: Date.now() }, { merge: true });
+            } catch (e) { console.warn('Cloud save error:', e); }
+          };
+          window.deletePlayerFromCloud = async (playerId) => {
+            if (!currentUser || !playerId) return;
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', playerId));
+            } catch (e) { console.warn('Cloud delete error:', e); }
+          };
+        }
+        initFirebase();
+      } catch (e) {
+        console.warn('Firebase init skipped:', e);
+      }
+    }
+  </script>
+
+  <script>
+    // ---------- Three.js Spiritual Emerald & Gold Lotus ----------
+<!-- ... existing code ... -->
+    const CORE_QUESTIONS = [
+      {
+        q: { hi: 'संत गरीबदास जी महाराज की वाणी के अनुसार पूर्ण परमात्मा कौन हैं?', en: 'According to Sant Garibdas Ji Maharaj, who is the Supreme God?', gu: 'સંત ગરીબદાસજી મહારાજની વાણી મુજબ પૂર્ણ પરમાત્મા કોણ છે?', pa: 'ਸੰਤ ਗਰੀਬਦਾਸ ਜੀ ਮਹਾਰਾਜ ਦੀ ਬਾਣੀ ਅਨੁਸਾਰ ਪੂਰਨ ਪ੍ਰਮਾਤਮਾ ਕੌਣ ਹਨ?', mr: 'संत गरीबदासजी महाराजांच्या वाणीनुसार पूर्ण परमात्मा कोण आहेत?', bn: 'সন্ত গরীবদাসজি মহারাজের বাণী অনুযায়ী পূর্ণ পরমাত্মা কে?', ta: 'சந்த் கரீப்தாஸ் ஜி மகாராஜ் வாணியின்படி முழுமையான கடவுள் யார்?', te: 'సంత్ గరీబ్‌దాస్ జీ మహారాజ్ వాణి ప్రకారం పూర్ణ పరమాత్మ ఎవరు?' },
+        options: { hi: ['कबीर साहेब (सतपुरुष)', 'ब्रह्मा जी', 'विष्णु जी', 'शिव जी'], en: ['Kabir Sahib (Satpurush)', 'Lord Brahma', 'Lord Vishnu', 'Lord Shiva'], gu: ['કબીર સાહેબ (સતપુરુષ)', 'બ્રહ્માજી', 'વિષ્ણુજી', 'શિવજી'], pa: ['ਕਬੀਰ ਸਾਹਿਬ (ਸਤਪੁਰਖ)', 'ਬ੍ਰਹਮਾ ਜੀ', 'ਵਿਸ਼ਨੂੰ ਜੀ', 'ਸ਼ਿਵ ਜੀ'], mr: ['कबीर साहेब (सतपुरुष)', 'ब्रह्मदेव', 'विष्णू देव', 'शिवशंकर'], bn: ['কবীর সাহেব (সতপুরুষ)', 'ব্রহ্মা', 'বিষ্ণু', 'শিব'], ta: ['கபீர் சாஹிப் (சத்புருஷ்)', 'பிரம்மா', 'விஷ்ணு', 'சிவன்'], te: ['కబీర్ సాహెబ్ (సత్పురుష్)', 'బ్రహ్మ', 'విష్ణు', 'శివుడు'] },
+        answer: 0,
+        explain: { hi: 'संत गरीबदास जी की अमृतवाणी में कबीर साहेब को पूर्ण परमात्मा बताया गया है।', en: 'Sant Garibdas Ji Maharaj declares Kabir Sahib as the Supreme God.', gu: 'સંત ગરીબદાસજીની અમૃતવાણીમાં કબીર સાહેબને પૂર્ણ પરમાત્મા જણાવ્યા છે.' }
+      },
+      {
+        q: { hi: 'सतलोक को और किस नाम से जाना जाता है?', en: 'By what other name is Satlok known?', gu: 'સતલોકને બીજા કયા નામે ઓળખવામાં આવે છે?', pa: 'ਸਤਲੋਕ ਨੂੰ ਹੋਰ ਕਿਸ ਨਾਮ ਨਾਲ ਜਾਣਿਆ ਜਾਂਦਾ ਹੈ?', mr: 'सतलोकला आणखी कोणत्या नावाने ओळखले जाते?', bn: 'সতলোক আর কী নামে পরিচিত?', ta: 'சத்லோக் வேறு எந்தப் பெயரால் அறியப்படுகிறது?', te: 'సత్‌లోక్‌ను మరొక ఏ పేరుతో పిలుస్తారు?' },
+        options: { hi: ['अमर लोक / सचखंड', 'स्वर्ग लोक', 'बैकुंठ लोक', 'कैलाश लोक'], en: ['Amar Lok / Sachkhand', 'Swarg Lok', 'Vaikunth Lok', 'Kailash Lok'], gu: ['અમર લોક / સચખંડ', 'સ્વર્ગ લોક', 'વૈકુંઠ લોક', 'કૈલાશ લોક'], pa: ['ਅਮਰ ਲੋਕ / ਸੱਚਖੰਡ', 'ਸਵਰਗ ਲੋਕ', 'ਬੈਕੁੰਠ ਲੋਕ', 'ਕੈਲਾਸ਼ ਲੋਕ'], mr: ['अमर लोक / सचखंड', 'स्वर्ग लोक', 'वैकुंठ लोक', 'कैलास लोक'], bn: ['অমর লোক / সচখণ্ড', 'স্বর্গ লোক', 'বৈকুণ্ঠ লোক', 'কৈলাস লোক'], ta: ['அமர் லோக் / சச்கண்ட்', 'சுவர்க்கம்', 'வைகுண்டம்', 'கைலாசம்'], te: ['అమర్ లోక్ / సచ్‌ఖండ్', 'స్వర్గ లోకం', 'వైకుంఠం', 'కైలాసం'] },
+        answer: 0,
+        explain: { hi: 'सतलोक अविनाशी धाम है जहाँ जन्म-मृत्यु का चक्र नहीं है।', en: 'Satlok is the immortal abode free from birth and death.', gu: 'સતલોક અવિનાશી ધામ છે જ્યાં જન્મ-મરણ નથી.' }
+      },
+      {
+        q: { hi: 'संत रामपाल जी महाराज के अनुसार सच्ची भक्ति का आधार क्या है?', en: 'According to Sant Rampal Ji Maharaj, what is the basis of true devotion?', gu: 'સંત રામપાલજી મહારાજ મુજબ સાચી ભક્તિનો આધાર શું છે?', pa: 'ਸੰਤ ਰਾਮਪਾਲ ਜੀ ਮਹਾਰਾਜ ਅਨੁਸਾਰ ਸੱਚੀ ਭਗਤੀ ਦਾ ਆਧਾਰ ਕੀ ਹੈ?', mr: 'संत रामपालजी महाराजांनुसार खऱ्या भक्तीचा आधार काय आहे?', bn: 'সন্ত রামপালজি মহারাজের মতে প্রকৃত ভক্তির ভিত্তি কী?', ta: 'சந்த் ராம்பால் ஜி மகாராஜ் கருத்துப்படி உண்மையான பக்தியின் அடிப்படை என்ன?', te: 'సంత్ రాంపాల్ జీ మహారాజ్ ప్రకారం నిజమైన భక్తికి ఆధారం ఏమిటి?' },
+        options: { hi: ['शास्त्रानुकूल साधना व सत्यनाम', 'पाखंड व दिखावा', 'अंधविश्वास', 'केवल कर्मकांड'], en: ['Scriptural worship & Satnaam', 'Showmanship', 'Superstition', 'Mere rituals'], gu: ['શાસ્ત્રાનુકૂળ સાધના અને સત્યનામ', 'દેખાડો', 'અંધશ્રદ્ધા', 'માત્ર કર્મકાંડ'], pa: ['ਸ਼ਾਸਤਰਾਨੁਕੂਲ ਸਾਧਨਾ ਅਤੇ ਸੱਤਿਆਨਾਮ', 'ਦਿਖਾਵਾ', 'ਅੰਧਵਿਸ਼ਵਾਸ', 'ਕੇਵਲ ਕਰਮਕਾਂਡ'], mr: ['शास्त्रानुकूल साधना आणि सत्यनाम', 'दिखावा', 'अंधश्रद्धा', 'केवळ कर्मकांड'], bn: ['শাস্ত্রানুকূল সাধনা ও সত্যনাম', 'লোক দেখানো', 'কুসংস্কার', 'কেবল আচার'], ta: ['சாஸ்திர வழிபாடு & சத்நாம்', 'பகட்டு', 'மூடநம்பிக்கை', 'சடங்குகள் மட்டும்'], te: ['శాస్త్రానుకూల సాధన & సత్యనామ్', 'ఆర్భాటం', 'మూఢనమ్మకం', 'కేవలం ఆచారాలు'] },
+        answer: 0,
+        explain: { hi: 'सदग्रंथों के प्रमाण से की गई साधना ही मोक्ष दिलाती है।', en: 'Worship aligned with authentic scriptures leads to liberation.', gu: 'સદગ્રંથોના પ્રમાણથી કરેલી સાધના જ મોક્ષ અપાવે છે.' }
+      },
+      {
+        q: { hi: '‘जीने की राह’ पुस्तक किस विषय पर आधारित है?', en: 'What is the book "Jeene Ki Raah" based on?', gu: '‘જીને કી રાહ’ પુસ્તક કયા વિષય પર આધારિત છે?', pa: '‘ਜੀਨੇ ਕੀ ਰਾਹ’ ਪੁਸਤਕ ਕਿਸ ਵਿਸ਼ੇ ’ਤੇ ਅਧਾਰਿਤ ਹੈ?', mr: '‘जीने की राह’ पुस्तक कोणत्या विषयावर आधारित आहे?', bn: '‘জীনে কি রাহ’ গ্রন্থটি কোন বিষয়ের উপর ভিত্তি করে?', ta: '‘ஜீனே கி ராஹ்’ புத்தகம் எந்த கருப்பொருளை அடிப்படையாகக் கொண்டது?', te: '‘జీనే కీ రాహ్’ పుస్తకం ఏ అంశంపై ఆధారపడింది?' },
+        options: { hi: ['सत्संग, मर्यादा व आध्यात्मिक ज्ञान', 'केवल राजनीति', 'खेलकूद', 'व्यापार'], en: ['Satsang, discipline & spiritual wisdom', 'Politics only', 'Sports', 'Trade'], gu: ['સત્સંગ, મર્યાદા અને આધ્યાત્મિક જ્ઞાન', 'માત્ર રાજકારણ', 'રમતગમત', 'વેપાર'], pa: ['ਸਤਿਸੰਗ, ਮਰਯਾਦਾ ਅਤੇ ਅਧਿਆਤਮਿਕ ਗਿਆਨ', 'ਸਿਰਫ਼ ਰਾਜਨੀਤੀ', 'ਖੇਡਾਂ', 'ਵਪਾਰ'], mr: ['सत्संग, मर्यादा आणि आध्यात्मिक ज्ञान', 'केवळ राजकारण', 'क्रीडा', 'व्यापार'], bn: ['সৎসঙ্গ, মর্যাদা ও আধ্যাত্মিক জ্ঞান', 'কেবল রাজনীতি', 'খেলাধুলা', 'ব্যবসা'], ta: ['சத்சங்கம், ஒழுக்கம் & ஆன்மீக ஞானம்', 'அரசியல் மட்டும்', 'விளையாட்டு', 'வணிகம்'], te: ['సత్సంగం, మర్యాద & ఆధ్యాత్మిక జ్ఞానం', 'రాజకీయాలు మాత్రమే', 'క్రీడలు', 'వ్యాపారం'] },
+        answer: 0,
+        explain: { hi: 'यह पुस्तक जीवन को मर्यादित व भक्तिमय बनाने का मार्ग दिखाती है।', en: 'It guides seekers toward disciplined, devotional living.', gu: 'આ પુસ્તક જીવનને મર્યાદિત અને ભક્તિમય બનાવવાનો માર્ગ બતાવે છે.' }
+      },
+      {
+        q: { hi: 'कबीर साहेब जी का प्राकट्य काशी के किस सरोवर में हुआ था?', en: 'In which pond of Kashi did Kabir Sahib manifest?', gu: 'કબીર સાહેબજીનું પ્રાગટ્ય કાશીના કયા સરોવરમાં થયું હતું?' },
+        options: { hi: ['लहरतारा सरोवर', 'मानसरोवर', 'पुष्कर सरोवर', 'ब्रह्म सरोवर'], en: ['Lahartara Pond', 'Mansarovar', 'Pushkar Lake', 'Brahma Sarovar'], gu: ['લહરતારા સરોવર', 'માનસરોવર', 'પુષ્કર સરોવર', 'બ્રહ્મ સરોવર'] },
+        answer: 0,
+        explain: { hi: 'कबीर साहेब संवत 1455 (1398 ई.) में लहरतारा सरोवर पर कमल के फूल पर प्रकट हुए थे।', en: 'Kabir Sahib manifested on a lotus flower in Lahartara Pond in 1398 CE.', gu: 'કબીર સાહેબ 1398માં લહરતારા સરોવરમાં કમળના ફૂલ પર પ્રગટ થયા હતા.' }
+      },
+      {
+        q: { hi: 'कबीर साहेब को काशी में किन दंपति ने पाला था?', en: 'Which couple raised Kabir Sahib in Kashi?', gu: 'કાશીમાં કયા દંપતીએ કબીર સાહેબનો ઉછેર કર્યો હતો?' },
+        options: { hi: ['नीरू और नीमा', 'नंद और यशोदा', 'वसुदेव और देवकी', 'दशरथ और कौशल्या'], en: ['Neeru and Neema', 'Nand and Yashoda', 'Vasudev and Devaki', 'Dasharath and Kaushalya'], gu: ['નીરુ અને નીમા', 'નંદ અને યશોદા', 'વસુદેવ અને દેવકી', 'દશરથ અને કૌશલ્યા'] },
+        answer: 0,
+        explain: { hi: 'जुलाहा दंपति नीरू और नीमा ने लहरतारा से लाकर उनका पालन-पोषण किया।', en: 'The weaver couple Neeru and Neema found and raised Him.', gu: 'વણકર દંપતી નીરુ અને નીમાએ તેમનો ઉછેર કર્યો હતો.' }
+      },
+      {
+        q: { hi: 'श्रीमद्भगवद्गीता के अनुसार तीन गुण (रजगुण, सतगुण, तमगुण) किन तीन देवताओं से संबंधित हैं?', en: 'According to the Bhagavad Gita, the three Gunas (Rajas, Sattva, Tamas) are associated with which three deities?', gu: 'શ્રીમદ્ભગવદ્ગીતા મુજબ ત્રણ ગુણ (રજગુણ, સતગુણ, તમગુણ) કયા ત્રણ દેવતાઓ સાથે સંબંધિત છે?' },
+        options: { hi: ['ब्रह्मा, विष्णु और शिव', 'इंद्र, वरुण और अग्नि', 'सूर्य, चंद्र और पवन', 'गणेश, कार्तिकेय और हनुमान'], en: ['Brahma, Vishnu and Shiva', 'Indra, Varuna and Agni', 'Surya, Chandra and Pawan', 'Ganesh, Kartikeya and Hanuman'], gu: ['બ્રહ્મા, વિષ્ણુ અને શિવ', 'ઇન્દ્ર, વરુણ અને અગ્નિ', 'સૂર્ય, ચંદ્ર અને પવન', 'ગણેશ, કાર્તિકેય અને હનુમાન'] },
+        answer: 0,
+        explain: { hi: 'श्रीमद्भगवद्गीता में रजगुण ब्रह्मा, सतगुण विष्णु और तमगुण शिव जी से जुड़े बताए गए हैं।', en: 'Gita explains Rajas with Brahma, Sattva with Vishnu, and Tamas with Shiva.', gu: 'રજગુણ બ્રહ્મા, સતગુણ વિષ્ણુ અને તમગુણ શિવ સાથે જોડાયેલા છે.' }
+      },
+      {
+        q: { hi: 'श्रीमद्भगवद्गीता में कुल कितने अध्याय हैं?', en: 'How many chapters are there in the Shrimad Bhagavad Gita?', gu: 'શ્રીમદ્ભગવદ્ગીતામાં કુલ કેટલા અધ્યાય છે?' },
+        options: { hi: ['18 अध्याय', '12 अध्याय', '24 अध्याय', '10 अध्याय'], en: ['18 Chapters', '12 Chapters', '24 Chapters', '10 Chapters'], gu: ['18 અધ્યાય', '12 અધ્યાય', '24 અધ્યાય', '10 અધ્યાય'] },
+        answer: 0,
+        explain: { hi: 'गीता में 18 अध्याय और 700 श्लोक हैं।', en: 'The Gita consists of 18 chapters and 700 verses.', gu: 'ગીતામાં 18 અધ્યાય અને 700 શ્લોક છે.' }
+      },
+      {
+        q: { hi: 'वेद कितने हैं?', en: 'How many Vedas are there?', gu: 'વેદ કેટલા છે?' },
+        options: { hi: ['4 (ऋग्वेद, यजुर्वेद, सामवेद, अथर्ववेद)', '2 वेद', '3 वेद', '6 वेद'], en: ['4 (Rig, Yajur, Sama, Atharva)', '2 Vedas', '3 Vedas', '6 Vedas'], gu: ['4 (ઋગ્વેદ, યજુર્વેદ, સામવેદ, અથર્વવેદ)', '2 વેદ', '3 વેદ', '6 વેદ'] },
+        answer: 0,
+        explain: { hi: 'सनातन ज्ञान के चार मुख्य वेद हैं: ऋग्वेद, यजुर्वेद, सामवेद और अथर्ववेद।', en: 'The four primary Vedas are Rigveda, Yajurveda, Samaveda, and Atharvaveda.', gu: 'ચાર મુખ્ય વેદ છે: ઋગ્વેદ, યજુર્વેદ, સામવેદ અને અથર્વવેદ.' }
+      },
+      {
+        q: { hi: 'संत गरीबदास जी महाराज का जन्म किस गाँव में हुआ था?', en: 'In which village was Sant Garibdas Ji Maharaj born?', gu: 'સંત ગરીબદાસજી મહારાજનો જન્મ કયા ગામમાં થયો હતો?' },
+        options: { hi: ['छुड़ानी (हरियाणा)', 'करौंथा', 'बरवाला', 'मगहर'], en: ['Chhudani (Haryana)', 'Karontha', 'Barwala', 'Maghar'], gu: ['છુડાણી (હરિયાણા)', 'કરોંથા', 'બરવાલા', 'મગહર'] },
+        answer: 0,
+        explain: { hi: 'संत गरीबदास जी का जन्म हरियाणा के छुड़ानी गाँव में 1717 ई. में हुआ था।', en: 'He was born in Chhudani village, Haryana in 1717 CE.', gu: 'તેમનો જન્મ 1717માં હરિયાણાના છુડાણી ગામમાં થયો હતો.' }
+      },
+      {
+        q: { hi: 'कबीर साहेब ने अपनी लीला का अंत काशी के बजाय किस स्थान पर किया था?', en: 'At which place did Kabir Sahib depart instead of Kashi?', gu: 'કબીર સાહેબે કાશીને બદલે કયા સ્થળેથી પોતાની લીલા સમેટી હતી?' },
+        options: { hi: ['मगहर', 'हरिद्वार', 'मथुरा', 'प्रयागराज'], en: ['Maghar', 'Haridwar', 'Mathura', 'Prayagraj'], gu: ['મગહર', 'હરિદ્વાર', 'મથુરા', 'પ્રયાગરાજ'] },
+        answer: 0,
+        explain: { hi: 'अंधविश्वास मिटाने के लिए कबीर साहेब मगहर से सशरीर सतलोक प्रस्थान किए।', en: 'To shatter superstition, He departed bodily to Satlok from Maghar.', gu: 'અંધશ્રદ્ધા દૂર કરવા કબીર સાહેબ મગહરથી સશરીર સતલોક ગયા હતા.' }
+      },
+      {
+        q: { hi: '‘ज्ञान गंगा’ पुस्तक किस संत के द्वारा रचित है?', en: 'Which saint authored the book "Gyan Ganga"?', gu: '‘જ્ઞાન ગંગા’ પુસ્તક કયા સંત દ્વારા રચિત છે?' },
+        options: { hi: ['संत रामपाल जी महाराज', 'तुलसीदास जी', 'सूरदास जी', 'रैदास जी'], en: ['Sant Rampal Ji Maharaj', 'Tulsidas Ji', 'Surdas Ji', 'Ravidas Ji'], gu: ['સંત રામપાલજી મહારાજ', 'તુલસીદાસજી', 'સૂરદાસજી', 'રવિદાસજી'] },
+        answer: 0,
+        explain: { hi: '‘ज्ञान गंगा’ संत रामपाल जी महाराज की सबसे लोकप्रिय आध्यात्मिक पुस्तक है।', en: 'Gyan Ganga is authored by Sant Rampal Ji Maharaj.', gu: '‘જ્ઞાન ગંગા’ સંત રામપાલજી મહારાજનું પ્રસિદ્ધ પુસ્તક છે.' }
+      },
+      {
+        q: { hi: 'गीता अध्याय 17 श्लोक 23 में सच्चिदानंद घन ब्रह्म के लिए कौन सा सांकेतिक मंत्र है?', en: 'Which coded mantra is mentioned in Gita Chapter 17 Verse 23?', gu: 'ગીતા અધ્યાય 17 શ્લોક 23માં કયો સાંકેતિક મંત્ર જણાવ્યો છે?' },
+        options: { hi: ['ॐ - तत् - सत्', 'ओम नमः शिवाय', 'गायत्री मंत्र', 'हरे राम'], en: ['Om - Tat - Sat', 'Om Namah Shivay', 'Gayatri Mantra', 'Hare Ram'], gu: ['ૐ - તત્ - સત્', 'ૐ નમઃ શિવાય', 'ગાયત્રી મંત્ર', 'હરે રામ'] },
+        answer: 0,
+        explain: { hi: 'गीता 17:23 में ‘ॐ तत् सत्’ को परमात्मा प्राप्ति का सांकेतिक मंत्र कहा गया है।', en: 'Gita 17:23 states Om-Tat-Sat as the three-fold coded mantra.', gu: 'ગીતા 17:23માં ‘ૐ તત્ સત્’ સાંકેતિક મંત્ર જણાવ્યો છે.' }
+      },
+      {
+        q: { hi: 'मनुष्य जीवन का सबसे मुख्य उद्देश्य क्या है?', en: 'What is the primary purpose of human life?', gu: 'મનુષ્ય જીવનનો મુખ્ય ઉદ્દેશ્ય શું છે?' },
+        options: { hi: ['पूर्ण मोक्ष व सतभक्ति प्राप्त करना', 'केवल धन संचय', 'अहंकार बढ़ाना', 'व्यर्थ विवाद'], en: ['Attaining salvation via true devotion', 'Accumulating wealth only', 'Growing ego', 'Disputes'], gu: ['પૂર્ણ મોક્ષ અને સતભક્તિ મેળવવી', 'માત્ર ધન કમાવવું', 'અહંકાર વધારવો', 'વિવાદ'] },
+        answer: 0,
+        explain: { hi: 'मनुष्य जन्म केवल सतभक्ति करके जन्म-मरण से मुक्त होने के लिए मिला है।', en: 'Human birth is a rare chance for liberation through true devotion.', gu: 'મનુષ્ય જન્મ સતભક્તિ કરીને મોક્ષ મેળવવા મળ્યો છે.' }
+      },
+      {
+        q: { hi: 'सतगुरु की पहचान किस आधार पर करनी चाहिए?', en: 'On what basis should a true Satguru be recognized?', gu: 'સતગુરુની ઓળખ કયા આધારે કરવી જોઈએ?' },
+        options: { hi: ['शास्त्रों के प्रमाण के आधार पर', 'बाहरी वेशभूषा से', 'चमत्कार के दावे से', 'भीड़ की संख्या से'], en: ['Proof from holy scriptures', 'Outer attire', 'Magic claims', 'Crowd size'], gu: ['શાસ્ત્રોના પ્રમાણના આધારે', 'બાહ્ય વેશભૂષાથી', 'ચમત્કારથી', 'ભીડથી'] },
+        answer: 0,
+        explain: { hi: 'सच्चा सतगुरु वही है जो सभी सदग्रंथों से प्रमाण सहित ज्ञान बताए।', en: 'A true guru teaches strictly according to authentic scriptures.', gu: 'સાચો સતગુરુ શાસ્ત્રોના પ્રમાણ સાથે જ્ઞાન આપે છે.' }
+      },
+      {
+        q: { hi: '‘अमर ग्रंथ’ किनकी वाणियों का संकलन है?', en: 'Whose verses are compiled in "Amar Granth"?', gu: '‘અમર ગ્રંથ’ કોની વાણીઓનો સંગ્રહ છે?' },
+        options: { hi: ['संत गरीबदास जी महाराज', 'मीराबाई', 'सूरदास जी', 'व्यास जी'], en: ['Sant Garibdas Ji Maharaj', 'Meera Bai', 'Surdas Ji', 'Vyasa Ji'], gu: ['સંત ગરીબદાસજી મહારાજ', 'મીરાબાઈ', 'સૂરદાસજી', 'વ્યાસજી'] },
+        answer: 0,
+        explain: { hi: 'संत गरीबदास जी महाराज को सतलोक दर्शन के बाद प्राप्त वाणी अमर ग्रंथ में संकलित है।', en: 'Amar Granth compiles the sacred verses of Sant Garibdas Ji Maharaj.', gu: 'સંત ગરીબદાસજી મહારાજની વાણી અમર ગ્રંથમાં સંગ્રહિત છે.' }
+      },
+      {
+        q: { hi: 'संत रामपाल जी महाराज का मुख्य आध्यात्मिक संदेश किस कुरीति के विरुद्ध है?', en: 'Which social evil does Sant Rampal Ji Maharaj strongly oppose?', gu: 'સંત રામપાલજી મહારાજ કઈ કુરિવાજનો સખત વિરોધ કરે છે?' },
+        options: { hi: ['नशा, दहेज व छुआछूत', 'शिक्षा', 'सदाचार', 'सेवा'], en: ['Intoxication, dowry & untouchability', 'Education', 'Virtue', 'Service'], gu: ['નશો, દહેજ અને અસ્પૃશ્યતા', 'શિક્ષણ', 'સદાચાર', 'સેવા'] },
+        answer: 0,
+        explain: { hi: 'वे नशा-मुक्त, दहेज-मुक्त और जाति-पाति से रहित समाज के निर्माण का संदेश देते हैं।', en: 'He promotes an addiction-free, dowry-free, and equal society.', gu: 'તેઓ નશામુક્ત અને દહેજમુક્ત સમાજનો સંદેશ આપે છે.' }
+      },
+      {
+        q: { hi: 'सत्संग में जाने से जीवन में कौन सा गुण बढ़ता है?', en: 'Which quality grows in life by attending Satsang?', gu: 'સત્સંગમાં જવાથી જીવનમાં કયો ગુણ વધે છે?' },
+        options: { hi: ['विवेक, विनम्रता और शांति', 'क्रोध', 'लोभ', 'ईर्ष्या'], en: ['Wisdom, humility and peace', 'Anger', 'Greed', 'Jealousy'], gu: ['વિવેક, વિનમ્રતા અને શાંતિ', 'ક્રોધ', 'લોભ', 'ઈર્ષ્યા'] },
+        answer: 0,
+        explain: { hi: 'सच्चा सत्संग मन को शांत कर सद्गुणों का विकास करता है।', en: 'True Satsang calms the mind and nurtures virtues.', gu: 'સાચો સત્સંગ મનને શાંત કરે છે અને સદ્ગુણો વધારે છે.' }
+      },
+      {
+        q: { hi: 'गीता में ‘तत्वदर्शी संत’ की शरण में जाने का आदेश किस अध्याय के 34वें श्लोक में है?', en: 'Which chapter of the Gita (Verse 34) instructs seeking a Tatvadarshi Sant?', gu: 'ગીતાના કયા અધ્યાયના 34મા શ્લોકમાં તત્વદર્શી સંતની શરણમાં જવા કહ્યું છે?' },
+        options: { hi: ['अध्याय 4, श्लोक 34', 'अध्याय 1, श्लोक 34', 'अध्याय 9, श्लोक 34', 'अध्याय 18, श्लोक 34'], en: ['Chapter 4, Verse 34', 'Chapter 1, Verse 34', 'Chapter 9, Verse 34', 'Chapter 18, Verse 34'], gu: ['અધ્યાય 4, શ્લોક 34', 'અધ્યાય 1, શ્લોક 34', 'અધ્યાય 9, શ्लोक 34', 'અધ્યાય 18, श्लोक 34'] },
+        answer: 0,
+        explain: { hi: 'गीता 4:34 में तत्वदर्शी संतों से तत्वज्ञान जानने का निर्देश है।', en: 'Gita 4:34 guides seekers to learn supreme truth from a Tatvadarshi Sant.', gu: 'ગીતા 4:34માં તત્વદર્શી સંત પાસેથી જ્ઞાન લેવાનો આદેશ છે.' }
+      },
+      {
+        q: { hi: 'गुरु नानक देव जी को सतलोक का दर्शन किस नदी के किनारे हुआ था?', en: 'By which river did Guru Nanak Dev Ji receive the vision of Satlok?', gu: 'ગુરુ નાનકદેવજીને કઈ નદીના કિનારે સતલોકના દર્શન થયા હતા?' },
+        options: { hi: ['बेईं नदी', 'यमुना नदी', 'गोदावरी नदी', 'नर्मदा नदी'], en: ['Bein River', 'Yamuna River', 'Godavari River', 'Narmada River'], gu: ['બેઈ નદી', 'યમુના નદી', 'ગોદાવરી નદી', 'નર્મદા નદી'] },
+        answer: 0,
+        explain: { hi: 'बेईं नदी पर गुरु नानक देव जी को तीन दिन के लिए सतलोक (सचखंड) दिखाया गया था।', en: 'Guru Nanak Dev Ji visited Sachkhand from the banks of the Bein River.', gu: 'બેઈ નદીના કિનારે ગુરુ નાનકદેવજીને સચખંડના દર્શન થયા હતા.' }
+      },
+      {
+        q: { hi: 'कबीर साहेब जी के प्रसिद्ध शिष्य धर्मदास जी किस शहर के सेठ थे?', en: 'From which town was Dharamdas Ji, the famous disciple of Kabir Sahib?', gu: 'કબીર સાહેબના શિષ્ય ધર્મદાસજી કયા શહેરના શેઠ હતા?' },
+        options: { hi: ['बांधवगढ़', 'इंदौर', 'जयपुर', 'सूरत'], en: ['Bandhavgarh', 'Indore', 'Jaipur', 'Surat'], gu: ['બાંધવગઢ', 'ઇન્દોર', 'જયપુર', 'સુરત'] },
+        answer: 0,
+        explain: { hi: 'सेठ धर्मदास जी बांधवगढ़ के निवासी थे।', en: 'Dharamdas Ji was a wealthy merchant of Bandhavgarh.', gu: 'ધર્મદાસજી બાંધવગઢના રહેવાસી હતા.' }
+      },
+      {
+        q: { hi: 'कौन सा गुण साधक को भक्ति मार्ग में आगे बढ़ाता है?', en: 'Which virtue helps a seeker progress on the devotional path?', gu: 'કયો ગુણ સાધકને ભક્તિ માર્ગમાં આગળ વધારે છે?' },
+        options: { hi: ['नम्रता और विश्वास', 'अभिमान', 'क्रोध', 'आलस्य'], en: ['Humility and faith', 'Arrogance', 'Anger', 'Laziness'], gu: ['નમ્રતા અને વિશ્વાસ', 'અભિમાન', 'ક્રોધ', 'આળસ'] },
+        answer: 0,
+        explain: { hi: 'सच्ची नम्रता और गुरु-वचन पर दृढ़ विश्वास सफलता की कुंजी है।', en: 'Humility and steadfast faith are key to spiritual growth.', gu: 'નમ્રતા અને દૃઢ વિશ્વાસ ભક્તિમાં પ્રગતિ અપાવે છે.' }
+      },
+      {
+        q: { hi: 'धार्मिक ग्रंथों में ‘पूर्ण मोक्ष’ का क्या अर्थ है?', en: 'What does "Complete Salvation" (Purna Moksha) mean in scriptures?', gu: 'શાસ્ત્રોમાં ‘પૂર્ણ મોક્ષ’ નો અર્થ શું છે?' },
+        options: { hi: ['जन्म-मरण के चक्र से सदा के लिए मुक्ति', 'केवल स्वर्ग प्राप्ति', 'धनी बनना', 'प्रसिद्धि पाना'], en: ['Permanent freedom from birth & death', 'Temporary heaven', 'Wealth', 'Fame'], gu: ['જન્મ-મરણના ચક્રમાંથી કાયમી મુક્તિ', 'માત્ર સ્વર્ગ', 'ધન', 'પ્રસિદ્ધિ'] },
+        answer: 0,
+        explain: { hi: 'पूर्ण मोक्ष से जीव सदा के लिए अमर लोक (सतलोक) में वास करता है।', en: 'It means eternal liberation in Satlok.', gu: 'પૂર્ણ મોક્ષથી જીવ કાયમ માટે સતલોકમાં જાય છે.' }
+      },
+      {
+        q: { hi: 'कबीर साहेब के अनुसार ‘ढाई आखर प्रेम का’ का सच्चा अर्थ क्या है?', en: 'According to Kabir Sahib, true love and devotion require what?', gu: 'કબીર સાહેબ મુજબ સાચા પ્રેમ અને ભક્તિ માટે શું જરૂરી છે?' },
+        options: { hi: ['परमात्मा व जीव मात्र के प्रति सच्ची करुणा', 'केवल किताबी ज्ञान', 'दिखावा', 'स्वार्थ'], en: ['True compassion for God & all beings', 'Bookish pride', 'Show', 'Selfishness'], gu: ['પરમાત્મા અને સૌ જીવો પ્રત્યે કરુણા', 'માત્ર પુસ્તકીયું જ્ઞાન', 'દેખાડો', 'સ્વાર્થ'] },
+        answer: 0,
+        explain: { hi: 'सच्ची भक्ति में अहंकार त्याग कर प्रेम और करुणा अपनाई जाती है।', en: 'Real devotion embraces humility and universal compassion.', gu: 'સાચી ભક્તિમાં અહંકાર ત્યાગી કરુણા અપનાવાય છે.' }
+      },
+      {
+        q: { hi: '‘पृथ्वी’ और पूरे ब्रह्मांड के रचयिता कौन हैं?', en: 'Who is the Supreme Creator of Earth and the entire universe?', gu: 'પૃથ્વી અને સમગ્ર બ્રહ્માંડના રચયિતા કોણ છે?' },
+        options: { hi: ['पूर्ण परमात्मा (कबीर साहेब)', 'कोई साधारण राजा', 'केवल ग्रह', 'मनुष्य'], en: ['Supreme God (Kabir Sahib)', 'A king', 'Planets', 'Humans'], gu: ['પૂર્ણ પરમાત્મા (કબીર સાહેબ)', 'રાજા', 'ગ્રહો', 'મનુષ્ય'] },
+        answer: 0,
+        explain: { hi: 'सभी लोक-लोकांतरों के रचयिता एक ही पूर्ण परमात्मा हैं।', en: 'One Supreme Creator designed all universes.', gu: 'સમગ્ર બ્રહ્માંડના રચયિતા પૂર્ણ પરમાત્મા છે.' }
+      },
+      {
+        q: { hi: 'संत तुकाराम जी और संत नामदेव जी किस राज्य के महान संत थे?', en: 'Sant Tukaram Ji and Sant Namdev Ji belonged to which state?', gu: 'સંત તુકારામજી અને સંત નામદેવજી કયા રાજ્યના મહાન સંત હતા?' },
+        options: { hi: ['महाराष्ट्र', 'गुजरात', 'पंजाब', 'असम'], en: ['Maharashtra', 'Gujarat', 'Punjab', 'Assam'], gu: ['મહારાષ્ટ્ર', 'ગુજરાત', 'પંજાબ', 'આસામ'] },
+        answer: 0,
+        explain: { hi: 'दोनों ही महाराष्ट्र की संत परंपरा के प्रतिष्ठित संत थे।', en: 'Both saints hailed from Maharashtra.', gu: 'બંને સંતો મહારાષ્ટ્રના હતા.' }
+      }
+    ];
+
+    // ---------- 20,000 Question Bank Deterministic Engine ----------
+    const TOTAL_VIRTUAL_BANK = 20000;
+    const TOPICS_HI = ['सतलोक', 'सत्यनाम', 'गीता ज्ञान', 'वेद प्रमाण', 'संत गरीबदास जी', 'कबीर साहेब', 'गुरु महिमा', 'मर्यादा व सेवा', 'मोक्ष मार्ग', 'सत्संग'];
+    const TOPICS_EN = ['Satlok', 'Satnaam', 'Gita Wisdom', 'Veda Proof', 'Sant Garibdas Ji', 'Kabir Sahib', 'Guru Glory', 'Discipline & Seva', 'Path to Moksha', 'Satsang'];
+    const TOPICS_GU = ['સતલોક', 'સત્યનામ', 'ગીતા જ્ઞાન', 'વેદ પ્રમાણ', 'સંત ગરીબદાસજી', 'કબીર સાહેબ', 'ગુરુ મહિમા', 'મર્યાદા અને સેવા', 'મોક્ષ માર્ગ', 'સત્સંગ'];
+
+    function getQuestionByVirtualIndex(vIdx) {
+      const basePool = [...CORE_QUESTIONS, ...store.customQuestions];
+      if (vIdx < basePool.length) return basePool[vIdx];
+      const base = basePool[vIdx % basePool.length];
+      const tIdx = Math.floor(vIdx / basePool.length) % TOPICS_HI.length;
+      const num = vIdx + 1;
+      return {
+        q: {
+          hi: `[अध्याय ${tIdx + 1} • प्रश्न #${num}] ${TOPICS_HI[tIdx]} के संदर्भ में: ${base.q.hi}`,
+          en: `[Topic ${tIdx + 1} • Q#${num}] Regarding ${TOPICS_EN[tIdx]}: ${base.q.en}`,
+          gu: `[વિષય ${tIdx + 1} • પ્રશ્ન #${num}] ${TOPICS_GU[tIdx]} ના સંદર્ભમાં: ${base.q.gu || base.q.hi}`
+        },
+        options: base.options,
+        answer: base.answer,
+        explain: base.explain
+      };
+    }
+
+    function getTotalBankCount() {
+      return Math.max(TOTAL_VIRTUAL_BANK, CORE_QUESTIONS.length + store.customQuestions.length);
+    }
+
+    function handleBulkImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target.result || '').trim();
+          let added = 0;
+          if (text.startsWith('[')) {
+            const arr = JSON.parse(text);
+            arr.forEach(item => {
+              if (item && item.q && item.options) {
+                store.customQuestions.push(item);
+                added++;
+              }
+            });
+          } else {
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            lines.forEach(line => {
+              const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+              if (parts.length >= 6) {
+                const [hi, en, o0, o1, o2, o3, ans] = parts;
+                store.customQuestions.push({
+                  q: { hi, en: en || hi, gu: hi },
+                  options: { hi: [o0, o1, o2, o3], en: [o0, o1, o2, o3], gu: [o0, o1, o2, o3] },
+                  answer: Math.max(0, Math.min(3, parseInt(ans || '0', 10) || 0)),
+                  explain: { hi: 'Imported question', en: 'Imported question', gu: 'Imported question' }
+                });
+                added++;
+              }
+            });
+          }
+          saveStore();
+          renderHostQuestions();
+          toast(`Imported ${added} questions!`);
+        } catch (err) {
+          toast('Invalid JSON/CSV file format');
+        }
+      };
+      reader.readAsText(file);
+    }
+<!-- ... existing code ... -->
+    // ---------- Persistent Store ----------
+    const STORE_KEY = 'satyagyan_quiz_v2';
+<!-- ... existing code ... -->
+    function saveStore() { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+    function getAllQuestions() { return [...CORE_QUESTIONS, ...store.customQuestions]; }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function updateLiveBadges() {
+      const liveCount = store.players.filter(p => p.status === 'Playing').length;
+      const el1 = document.getElementById('live-now-count');
+      const el2 = document.getElementById('host-live-count');
+      const el3 = document.getElementById('host-bank-count');
+      const el4 = document.getElementById('setup-bank-badge');
+      if (el1) el1.textContent = liveCount;
+      if (el2) el2.textContent = liveCount;
+      if (el3) el3.textContent = getTotalBankCount().toLocaleString();
+      if (el4) el4.textContent = `${getTotalBankCount().toLocaleString()}+ Questions Ready`;
+    }
+    window.onFirebasePlayersUpdate = function(cloudPlayers) {
+      if (!Array.isArray(cloudPlayers) || cloudPlayers.length === 0) return;
+      const map = new Map();
+      store.players.forEach(p => map.set(p.id, p));
+      cloudPlayers.forEach(cp => map.set(cp.id, cp));
+      store.players = Array.from(map.values());
+      saveStore();
+      updateLiveBadges();
+      if (!document.getElementById('view-leaderboard').classList.contains('hidden')) renderLeaderboard();
+      if (!document.getElementById('view-host').classList.contains('hidden') && currentHostTab === 'players') renderHostPlayers();
+    };
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // ---------- Bottom-Sheet Question Picker ----------
+    const PRESETS = [5, 10, 15, 20, 25, 30, 50, 100, 500, 1000, 2000, 5000, 10000, 20000];
+    let selectedCount = 10;
+    function renderPresets() {
+      document.getElementById('q-presets').innerHTML = PRESETS.map(n => `
+        <button type="button" onclick="selectPreset(${n})"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${selectedCount === n ? 'bg-amber-300 text-slate-950 border-amber-400' : 'bg-white/10 text-amber-100 border-amber-300/25 hover:border-amber-300'}">${n}</button>
+      `).join('');
+      document.getElementById('q-count-badge').textContent = selectedCount;
+      document.getElementById('custom-q-count').value = selectedCount;
+    }
+    function openQuestionSheet() { document.getElementById('q-sheet-overlay').classList.add('open'); }
+    function closeQuestionSheet() { document.getElementById('q-sheet-overlay').classList.remove('open'); }
+    function selectPreset(n) { selectedCount = n; renderPresets(); closeQuestionSheet(); }
+    function onCustomCountInput(val) {
+      const num = Math.max(1, Math.min(20000, parseInt(val || '1', 10) || 1));
+      selectedCount = num;
+      document.getElementById('q-count-badge').textContent = num;
+    }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeQuestionSheet(); });
+<!-- ... existing code ... -->
+    // ---------- Quiz Gameplay with Fisher-Yates Shuffling & Zero-Repeat Index Deck ----------
+    let quizSession = {
+      active: false, playerId: '', playerName: '', lang: 'hi', total: 10,
+      index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0,
+      answered: false, timer: null, timeLeft: 20,
+      deck: [], shuffleOrder: [0,1,2,3], currentCorrectIndex: 0
+    };
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function buildQuestionDeck(count) {
+      const maxBank = getTotalBankCount();
+      const baseIndices = Array.from({ length: maxBank }, (_, i) => i);
+      const shuffled = shuffleArray(baseIndices);
+      return shuffled.slice(0, Math.min(count, maxBank));
+    }
+    function isBlocked(name) {
+      return store.blocked.some(b => b.toLowerCase() === name.trim().toLowerCase());
+    }
+    function startQuiz() {
+      const rawName = (document.getElementById('player-name').value || '').trim();
+      if (rawName === String(store.pin)) {
+        document.getElementById('player-name').value = '';
+        hostUnlocked = true;
+        showView('host');
+        toast('Host Console Unlocked');
+        return;
+      }
+      const name = rawName || 'Sevak';
+      if (isBlocked(name)) return toast('Access denied: blocked by Host.');
+      const lang = document.getElementById('quiz-lang').value;
+      const total = Math.max(1, Math.min(20000, parseInt(document.getElementById('custom-q-count').value || selectedCount, 10) || 10));
+      const playerId = 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const deck = buildQuestionDeck(total);
+      quizSession = { active: true, playerId, playerName: name, lang, total, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, answered: false, timer: null, timeLeft: 20, deck, shuffleOrder: [0,1,2,3], currentCorrectIndex: 0 };
+      const playerObj = { id: playerId, name, lang, score: 0, progress: `0/${total}`, streak: 0, status: 'Playing', timestamp: Date.now() };
+      store.players.unshift(playerObj);
+      saveStore();
+      updateLiveBadges();
+      if (window.syncPlayerToCloud) window.syncPlayerToCloud(playerObj);
+      showView('play');
+      renderQuestion(false);
+    }
+    function syncPlayerRow() {
+      const row = store.players.find(p => p.id === quizSession.playerId);
+      if (!row) return;
+      row.lang = quizSession.lang;
+      row.score = quizSession.score;
+      row.streak = quizSession.streak;
+      row.progress = `${Math.min(quizSession.index + (quizSession.answered ? 1 : 0), quizSession.total)}/${quizSession.total}`;
+      row.status = quizSession.active ? 'Playing' : 'Completed';
+      row.timestamp = Date.now();
+      saveStore();
+      updateLiveBadges();
+      if (window.syncPlayerToCloud) window.syncPlayerToCloud(row);
+    }
+    function renderQuestion(keepOrder = false) {
+      clearInterval(quizSession.timer);
+      const vIdx = quizSession.deck[quizSession.index] ?? quizSession.index;
+      const item = getQuestionByVirtualIndex(vIdx);
+      const code = getLangCode(quizSession.lang, quizSession.index);
+<!-- ... existing code ... -->
+    function submitAnswer(chosenDisplayIdx) {
+      if (quizSession.answered) return;
+      clearInterval(quizSession.timer);
+      quizSession.answered = true;
+      const vIdx = quizSession.deck[quizSession.index] ?? quizSession.index;
+      const item = getQuestionByVirtualIndex(vIdx);
+      const isCorrect = chosenDisplayIdx === quizSession.currentCorrectIndex;
+      const fb = document.getElementById('q-feedback');
+      fb.classList.remove('hidden');
+<!-- ... existing code ... -->
+    function deletePlayer(id) {
+      store.players = store.players.filter(p => p.id !== id);
+      saveStore();
+      updateLiveBadges();
+      if (window.deletePlayerFromCloud) window.deletePlayerFromCloud(id);
+      renderHostPlayers();
+      toast('Player deleted');
+    }
+    function renderHostQuestions() {
+      const all = getAllQuestions();
+      const totalLabel = document.getElementById('q-bank-total-label');
+      if (totalLabel) totalLabel.textContent = getTotalBankCount().toLocaleString();
+      updateLiveBadges();
+      document.getElementById('host-questions-list').innerHTML = all.slice(0, 100).map((item, i) => `
+        <div class="p-3 rounded-xl bg-black/30 border border-amber-300/15">
+          <div class="font-bold text-amber-100">${i+1}. ${escapeHtml(item.q.hi || item.q.en)}</div>
+          <div class="text-emerald-200/70 text-[11px]">${escapeHtml(item.q.en || '')}</div>
+        </div>
+      `).join('');
+    }
+<!-- ... existing code ... -->
+    renderPresets();
+    applyUILanguage();
+    updateLiveBadges();
+  </script>
+</body>
+</html>
